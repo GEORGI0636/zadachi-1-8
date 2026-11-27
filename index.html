@@ -3,141 +3,98 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Задачи с цифрите от 1 до 8</title>
+    <title>Задачи 1 - 8</title>
     <style>
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: sans-serif;
             background-color: #1e3a8a;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='220' height='220' viewBox='0 0 220 220'%3E%3Crect width='220' height='220' fill='%231e3a8a'/%3E%3Cg fill='%2360a5fa' fill-opacity='0.22' font-family='sans-serif' font-weight='bold' font-size='28'%3E%3Ctext x='20' y='45'%3E1 + 2%3C/text%3E%3Ctext x='130' y='40'%3E8 - 3%3C/text%3E%3Ctext x='35' y='115'%3E5 + 3%3C/text%3E%3Ctext x='135' y='125'%3E7 - 4%3C/text%3E%3Ctext x='20' y='185'%3E4 + 4%3C/text%3E%3Ctext x='130' y='190'%3E6 - 1%3C/text%3E%3C/g%3E%3Cg fill='%23fbbf24' fill-opacity='0.28'%3E%3Ccircle cx='110' cy='70' r='5'/%3E%3Ccircle cx='85' cy='155' r='6'/%3E%3Ccircle cx='185' cy='80' r='4'/%3E%3Cpolygon points='110,15 113,23 121,23 115,28 117,36 110,31 103,36 105,28 99,23 107,23'/%3E%3C/g%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='200' height='200'%3E%3Crect width='200' height='200' fill='%231e3a8a'/%3E%3Ctext x='20' y='50' fill='%2360a5fa' fill-opacity='0.25' font-size='28' font-weight='bold'%3E3 + 5%3C/text%3E%3Ctext x='110' y='110' fill='%2360a5fa' fill-opacity='0.25' font-size='28' font-weight='bold'%3E8 - 2%3C/text%3E%3Ctext x='30' y='170' fill='%23fbbf24' fill-opacity='0.3' font-size='26' font-weight='bold'%3E4 + 4%3C/text%3E%3C/svg%3E");
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
             padding: 15px;
-            box-sizing: border-box;
         }
         .card {
-            background: #ffffff;
-            padding: 30px 35px;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+            background: #fff;
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
             text-align: center;
-            max-width: 420px;
+            max-width: 390px;
             width: 100%;
         }
-        h1 { font-size: 1.4rem; color: #1e293b; margin-top: 0; margin-bottom: 18px; }
-        .controls {
+        h1 { font-size: 1.35rem; color: #1e293b; margin: 0 0 15px; }
+        .box {
             background: #f8fafc;
-            padding: 15px;
+            padding: 14px;
             border-radius: 12px;
-            margin-bottom: 15px;
             border: 1px solid #e2e8f0;
-            font-size: 0.95rem;
-            color: #475569;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
+            margin-bottom: 15px;
         }
-        .control-row {
+        .row {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 10px;
+            font-size: 1rem;
         }
+        .row:last-child { margin-bottom: 0; }
         select {
             padding: 6px 10px;
-            font-size: 0.95rem;
+            font-size: 1rem;
             border-radius: 6px;
             border: 1px solid #cbd5e1;
-            background: white;
             font-weight: bold;
-            color: #0f172a;
-            cursor: pointer;
         }
-        .status-bar {
+        .bar {
             display: flex;
             justify-content: space-between;
-            align-items: center;
             background: #f1f5f9;
             padding: 8px 12px;
-            border-radius: 10px;
+            border-radius: 8px;
+            font-weight: bold;
             font-size: 0.9rem;
-            font-weight: 600;
-            color: #334155;
             margin-bottom: 15px;
         }
-        .live-stats {
-            display: flex;
-            gap: 10px;
-        }
-        .badge-correct { color: #16a34a; }
-        .badge-wrong { color: #dc2626; }
-        .timer-badge { color: #2563eb; }
-        .task {
-            font-size: 3rem;
-            font-weight: bold;
-            color: #0f172a;
-            margin: 15px 0;
-        }
+        .task { font-size: 2.8rem; font-weight: bold; margin: 15px 0; color: #0f172a; }
         input {
             font-size: 1.6rem;
-            width: 115px;
+            width: 110px;
             padding: 8px;
             text-align: center;
             border: 2px solid #cbd5e1;
-            border-radius: 10px;
-            outline: none;
+            border-radius: 8px;
         }
-        input:focus { border-color: #3b82f6; }
         button {
-            display: block;
             width: 100%;
-            margin-top: 20px;
+            margin-top: 18px;
             padding: 13px;
             font-size: 1.1rem;
             font-weight: bold;
-            color: white;
-            background-color: #3b82f6;
+            color: #fff;
+            background: #3b82f6;
             border: none;
             border-radius: 10px;
             cursor: pointer;
         }
-        button:hover { background-color: #2563eb; }
-        .feedback {
-            margin-top: 15px;
-            font-weight: bold;
-            min-height: 24px;
-            font-size: 1.05rem;
-        }
-        .correct { color: #16a34a; }
-        .wrong { color: #dc2626; }
-        .hidden { display: none !important; }
-        .summary-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 20px;
-            margin: 20px 0;
-            font-size: 1.15rem;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .stat-correct { color: #16a34a; font-weight: bold; }
-        .stat-wrong { color: #dc2626; font-weight: bold; }
-        .stat-time { color: #2563eb; font-weight: bold; }
+        .feedback { margin-top: 12px; font-weight: bold; min-height: 22px; }
+        .ok { color: #16a34a; }
+        .err { color: #dc2626; }
+        .hide { display: none; }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h1>Задачи (числа 1 – 8) • v5</h1>
+    <h1>Задачи (1 – 8) • v6</h1>
 
-    <div id="setupScreen">
-        <div class="controls">
-            <div class="control-row">
-                <label for="maxLimit">Отговорът да е до:</label>
-                <select id="maxLimit">
+    <div id="s1">
+        <div class="box">
+            <div class="row">
+                <span>Отговорът да е до:</span>
+                <select id="lim">
                     <option value="1">1</option>
                     <option value="2">2</option>
                     <option value="3">3</option>
@@ -148,123 +105,140 @@
                     <option value="8" selected>8</option>
                     <option value="9">9</option>
                     <option value="10">10</option>
-                    <option value="16">Без ограничение (до 16)</option>
+                    <option value="16">До 16</option>
                 </select>
             </div>
-            <div class="control-row">
-                <label for="totalQuestions">Брой задачи:</label>
-                <select id="totalQuestions">
-                    <option value="15" selected>15 задачи</option>
-                    <option value="20">20 задачи</option>
-                    <option value="30">30 задачи</option>
+            <div class="row">
+                <span>Брой задачи:</span>
+                <select id="tot">
+                    <option value="15" selected>15</option>
+                    <option value="20">20</option>
+                    <option value="30">30</option>
                 </select>
             </div>
         </div>
-        <button type="button" id="startBtn">Започни теста</button>
+        <button id="btnStart" onclick="go()">Започни теста</button>
     </div>
 
-    <div id="quizScreen" class="hidden">
-        <div class="status-bar">
-            <span>Задача <span id="currentNum">1</span>/<span id="totalNum">15</span></span>
-            <div class="live-stats">
-                <span class="badge-correct">✔ <span id="liveCorrect">0</span></span>
-                <span class="badge-wrong">✖ <span id="liveWrong">0</span></span>
-            </div>
-            <span class="timer-badge">⏱ <span id="timer">00:00</span></span>
+    <div id="s2" class="hide">
+        <div class="bar">
+            <span><span id="cNum">1</span>/<span id="tNum">15</span></span>
+            <span class="ok">✔ <span id="lOk">0</span></span>
+            <span class="err">✖ <span id="lErr">0</span></span>
+            <span style="color:#2563eb">⏱ <span id="tm">00:00</span></span>
         </div>
-
-        <div class="task" id="task">...</div>
-        <input type="number" id="answer" placeholder="?" autocomplete="off">
-        <button type="button" id="checkBtn">Провери</button>
-        <div class="feedback" id="feedback"></div>
+        <div class="task" id="tsk">...</div>
+        <input type="number" id="ans" placeholder="?">
+        <button onclick="chk()">Провери</button>
+        <div class="feedback" id="fb"></div>
     </div>
 
-    <div id="resultScreen" class="hidden">
+    <div id="s3" class="hide">
         <h2>Край на теста!</h2>
-        <div class="summary-box">
-            <div class="stat-correct">✔ Верни отговори: <span id="finalCorrect">0</span></div>
-            <div class="stat-wrong">✖ Грешни отговори: <span id="finalWrong">0</span></div>
-            <div class="stat-time">⏱ Общо време: <span id="finalTime">00:00</span></div>
+        <div class="box" style="font-size:1.15rem">
+            <div class="ok" style="margin-bottom:8px">✔ Верни: <span id="fOk">0</span></div>
+            <div class="err" style="margin-bottom:8px">✖ Грешни: <span id="fErr">0</span></div>
+            <div style="color:#2563eb;font-weight:bold">⏱ Време: <span id="fTm">00:00</span></div>
         </div>
-        <button type="button" id="resetBtn">Нов тест</button>
+        <button onclick="rst()">Нов тест</button>
     </div>
 </div>
 
 <script>
-    let currentResult = 0;
-    let correctCount = 0;
-    let wrongCount = 0;
-    let currentQuestion = 1;
-    let totalQuestions = 15;
-    let isWaiting = false;
-    let secondsElapsed = 0;
-    let timerInterval = null;
+var res = 0, ok = 0, err = 0, cur = 1, tot = 15, wait = false, sec = 0, tmr = null;
 
-    const setupScreen = document.getElementById('setupScreen');
-    const quizScreen = document.getElementById('quizScreen');
-    const resultScreen = document.getElementById('resultScreen');
-    const answerInput = document.getElementById('answer');
-    const feedback = document.getElementById('feedback');
+function fmt(s) {
+    var m = Math.floor(s / 60), r = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+}
 
-    function formatTime(totalSeconds) {
-        const mins = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
-        const secs = (totalSeconds % 60).toString().padStart(2, '0');
-        return mins + ':' + secs;
+function go() {
+    tot = parseInt(document.getElementById("tot").value);
+    ok = 0; err = 0; cur = 1; sec = 0;
+    document.getElementById("tNum").innerText = tot;
+    document.getElementById("lOk").innerText = "0";
+    document.getElementById("lErr").innerText = "0";
+    document.getElementById("tm").innerText = "00:00";
+    document.getElementById("s1").className = "hide";
+    document.getElementById("s3").className = "hide";
+    document.getElementById("s2").className = "";
+    clearInterval(tmr);
+    tmr = setInterval(function() {
+        sec++;
+        document.getElementById("tm").innerText = fmt(sec);
+    }, 1000);
+    nxt();
+}
+
+function nxt() {
+    wait = false;
+    document.getElementById("cNum").innerText = cur;
+    document.getElementById("fb").innerText = "";
+    var lim = parseInt(document.getElementById("lim").value);
+    var add = (lim >= 2) && (Math.random() > 0.5);
+    var a, b;
+    if (add) {
+        a = Math.floor(Math.random() * Math.min(8, lim - 1)) + 1;
+        b = Math.floor(Math.random() * Math.min(8, lim - a)) + 1;
+        res = a + b;
+        document.getElementById("tsk").innerText = a + " + " + b + " =";
+    } else {
+        var mx, mn;
+        do {
+            a = Math.floor(Math.random() * 8) + 1;
+            b = Math.floor(Math.random() * 8) + 1;
+            mx = Math.max(a, b); mn = Math.min(a, b);
+        } while ((mx - mn) > lim);
+        res = mx - mn;
+        document.getElementById("tsk").innerText = mx + " - " + mn + " =";
     }
+    var inp = document.getElementById("ans");
+    inp.value = "";
+    inp.disabled = false;
+    inp.focus();
+}
 
-    function startTimer() {
-        secondsElapsed = 0;
-        document.getElementById('timer').textContent = '00:00';
-        clearInterval(timerInterval);
-        timerInterval = setInterval(function () {
-            secondsElapsed++;
-            document.getElementById('timer').textContent = formatTime(secondsElapsed);
-        }, 1000);
+function chk() {
+    if (wait) return;
+    var inp = document.getElementById("ans");
+    var val = parseInt(inp.value);
+    if (isNaN(val)) return;
+    wait = true;
+    inp.disabled = true;
+    var fb = document.getElementById("fb");
+    if (val === res) {
+        ok++;
+        document.getElementById("lOk").innerText = ok;
+        fb.innerText = "Браво! Верен отговор!";
+        fb.className = "feedback ok";
+    } else {
+        err++;
+        document.getElementById("lErr").innerText = err;
+        fb.innerText = "Грешка! Верният отговор е " + res;
+        fb.className = "feedback err";
     }
+    setTimeout(function() {
+        if (cur < tot) { cur++; nxt(); }
+        else {
+            clearInterval(tmr);
+            document.getElementById("s2").className = "hide";
+            document.getElementById("s3").className = "";
+            document.getElementById("fOk").innerText = ok;
+            document.getElementById("fErr").innerText = err;
+            document.getElementById("fTm").innerText = fmt(sec);
+        }
+    }, 1100);
+}
 
-    function stopTimer() {
-        clearInterval(timerInterval);
-    }
+function rst() {
+    clearInterval(tmr);
+    document.getElementById("s3").className = "hide";
+    document.getElementById("s1").className = "";
+}
 
-    function startQuiz() {
-        totalQuestions = parseInt(document.getElementById('totalQuestions').value, 10);
-        correctCount = 0;
-        wrongCount = 0;
-        currentQuestion = 1;
-
-        document.getElementById('totalNum').textContent = totalQuestions;
-        document.getElementById('liveCorrect').textContent = '0';
-        document.getElementById('liveWrong').textContent = '0';
-
-        setupScreen.classList.add('hidden');
-        resultScreen.classList.add('hidden');
-        quizScreen.classList.remove('hidden');
-
-        startTimer();
-        generateTask();
-    }
-
-    function generateTask() {
-        isWaiting = false;
-        document.getElementById('currentNum').textContent = currentQuestion;
-        feedback.textContent = '';
-
-        const limit = parseInt(document.getElementById('maxLimit').value, 10);
-        const canAdd = limit >= 2;
-        const isAddition = canAdd && (Math.random() > 0.5);
-        let a, b;
-
-        if (isAddition) {
-            const maxA = Math.min(8, limit - 1);
-            a = Math.floor(Math.random() * maxA) + 1;
-            const maxB = Math.min(8, limit - a);
-            b = Math.floor(Math.random() * maxB) + 1;
-            currentResult = a + b;
-            document.getElementById('task').textContent = a + ' + ' + b + ' =';
-        } else {
-            let max, min;
-            do {
-                a = Math.floor(Math.random() * 8) + 1;
-                b = Math.floor(Math.random() * 8) + 1;
-                max = Math.max(a, b);
-                min = Math.min(a, b);
+document.getElementById("ans").onkeypress = function(e) {
+    if (e.key === "Enter" || e.keyCode === 13) chk();
+};
+</script>
+</body>
+</html>
