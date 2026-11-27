@@ -106,7 +106,7 @@
 <body>
 
 <div class="card">
-    <h1>Задачи (числа 1 – 8)</h1>
+    <h1>Задачи (числа 1 – 8) • v2</h1>
 
     <!-- Начален екран с настройки -->
     <div id="setupScreen">
@@ -187,7 +187,6 @@
         document.getElementById('feedback').textContent = '';
 
         const limit = parseInt(document.getElementById('maxLimit').value);
-        // Ако лимитът е 1, събиране с цифри от 1 до 8 не е възможно (минимумът е 1+1=2), затова се пуска изваждане
         const canAdd = limit >= 2;
         const isAddition = canAdd && (Math.random() > 0.5);
         let a, b;
@@ -200,7 +199,6 @@
             currentResult = a + b;
             document.getElementById('task').textContent = `${a} + ${b} =`;
         } else {
-            // Изваждане с цифри от 1 до 8, при което разликата не надвишава избрания лимит
             let max, min;
             do {
                 a = Math.floor(Math.random() * 8) + 1;
