@@ -42,7 +42,7 @@
             align-items: center;
         }
         select {
-            padding: 5px 10px;
+            padding: 6px 10px;
             font-size: 0.95rem;
             border-radius: 6px;
             border: 1px solid #cbd5e1;
@@ -114,18 +114,25 @@
             <div class="control-row">
                 <label for="maxLimit">Отговорът да е до:</label>
                 <select id="maxLimit">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
                     <option value="8" selected>8</option>
+                    <option value="9">9</option>
                     <option value="10">10</option>
-                    <option value="16">16</option>
+                    <option value="16">Без ограничение (до 16)</option>
                 </select>
             </div>
             <div class="control-row">
                 <label for="totalQuestions">Брой задачи:</label>
                 <select id="totalQuestions">
-                    <option value="5">5 задачи</option>
-                    <option value="10" selected>10 задачи</option>
-                    <option value="15">15 задачи</option>
+                    <option value="15" selected>15 задачи</option>
                     <option value="20">20 задачи</option>
+                    <option value="30">30 задачи</option>
                 </select>
             </div>
         </div>
@@ -134,7 +141,7 @@
 
     <!-- Екран за решаване -->
     <div id="quizScreen" class="hidden">
-        <div class="progress">Задача <span id="currentNum">1</span> от <span id="totalNum">10</span></div>
+        <div class="progress">Задача <span id="currentNum">1</span> от <span id="totalNum">15</span></div>
         <div class="task" id="task">...</div>
         <input type="number" id="answer" placeholder="?" autocomplete="off">
         <button id="checkBtn" onclick="checkAnswer()">Провери</button>
@@ -157,7 +164,7 @@
     let correctCount = 0;
     let wrongCount = 0;
     let currentQuestion = 1;
-    let totalQuestions = 10;
+    let totalQuestions = 15;
     let isWaiting = false;
 
     function startQuiz() {
@@ -180,7 +187,9 @@
         document.getElementById('feedback').textContent = '';
 
         const limit = parseInt(document.getElementById('maxLimit').value);
-        const isAddition = Math.random() > 0.5;
+        // Ако лимитът е 1, събиране с цифри от 1 до 8 не е възможно (минимумът е 1+1=2), затова се пуска изваждане
+        const canAdd = limit >= 2;
+        const isAddition = canAdd && (Math.random() > 0.5);
         let a, b;
 
         if (isAddition) {
@@ -191,10 +200,15 @@
             currentResult = a + b;
             document.getElementById('task').textContent = `${a} + ${b} =`;
         } else {
-            a = Math.floor(Math.random() * 8) + 1;
-            b = Math.floor(Math.random() * 8) + 1;
-            const max = Math.max(a, b);
-            const min = Math.min(a, b);
+            // Изваждане с цифри от 1 до 8, при което разликата не надвишава избрания лимит
+            let max, min;
+            do {
+                a = Math.floor(Math.random() * 8) + 1;
+                b = Math.floor(Math.random() * 8) + 1;
+                max = Math.max(a, b);
+                min = Math.min(a, b);
+            } while ((max - min) > limit);
+
             currentResult = max - min;
             document.getElementById('task').textContent = `${max} - ${min} =`;
         }
