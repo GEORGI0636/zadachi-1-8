@@ -7,27 +7,35 @@
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f4f8;
+            /* Картинка на заден план с математически мотиви */
+            background-image: linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.45)),
+                              url('https://unsplash.com');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
         }
         .card {
-            background: white;
-            padding: 30px 40px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            background: rgba(255, 255, 255, 0.96);
+            padding: 30px 35px;
+            border-radius: 18px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
             text-align: center;
-            max-width: 400px;
+            max-width: 420px;
             width: 100%;
+            backdrop-filter: blur(6px);
         }
-        h1 { font-size: 1.4rem; color: #334155; margin-bottom: 15px; }
+        h1 { font-size: 1.4rem; color: #1e293b; margin-top: 0; margin-bottom: 18px; }
         .controls {
             background: #f8fafc;
             padding: 15px;
-            border-radius: 10px;
+            border-radius: 12px;
             margin-bottom: 15px;
             border: 1px solid #e2e8f0;
             font-size: 0.95rem;
@@ -51,20 +59,38 @@
             color: #0f172a;
             cursor: pointer;
         }
-        .progress { font-size: 1rem; color: #64748b; margin-bottom: 10px; font-weight: 500; }
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 15px;
+        }
+        .live-stats {
+            display: flex;
+            gap: 10px;
+        }
+        .badge-correct { color: #16a34a; }
+        .badge-wrong { color: #dc2626; }
+        .timer-badge { color: #2563eb; }
         .task {
-            font-size: 2.8rem;
+            font-size: 3rem;
             font-weight: bold;
             color: #0f172a;
             margin: 15px 0;
         }
         input {
-            font-size: 1.5rem;
-            width: 110px;
+            font-size: 1.6rem;
+            width: 115px;
             padding: 8px;
             text-align: center;
             border: 2px solid #cbd5e1;
-            border-radius: 8px;
+            border-radius: 10px;
             outline: none;
         }
         input:focus { border-color: #3b82f6; }
@@ -72,14 +98,15 @@
             display: block;
             width: 100%;
             margin-top: 20px;
-            padding: 12px;
+            padding: 13px;
             font-size: 1.1rem;
             font-weight: bold;
             color: white;
             background-color: #3b82f6;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
+            transition: background-color 0.2s;
         }
         button:hover { background-color: #2563eb; }
         .feedback {
@@ -97,16 +124,20 @@
             border-radius: 12px;
             padding: 20px;
             margin: 20px 0;
-            font-size: 1.2rem;
+            font-size: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
-        .stat-correct { color: #16a34a; font-weight: bold; margin-bottom: 10px; }
+        .stat-correct { color: #16a34a; font-weight: bold; }
         .stat-wrong { color: #dc2626; font-weight: bold; }
+        .stat-time { color: #2563eb; font-weight: bold; }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h1>Задачи (числа 1 – 8) • v2</h1>
+    <h1>Задачи (числа 1 – 8) • v3</h1>
 
     <!-- Начален екран с настройки -->
     <div id="setupScreen">
@@ -141,7 +172,15 @@
 
     <!-- Екран за решаване -->
     <div id="quizScreen" class="hidden">
-        <div class="progress">Задача <span id="currentNum">1</span> от <span id="totalNum">15</span></div>
+        <div class="status-bar">
+            <span>Задача <span id="currentNum">1</span>/<span id="totalNum">15</span></span>
+            <div class="live-stats">
+                <span class="badge-correct">✔ <span id="liveCorrect">0</span></span>
+                <span class="badge-wrong">✖ <span id="liveWrong">0</span></span>
+            </div>
+            <span class="timer-badge">⏱ <span id="timer">00:00</span></span>
+        </div>
+
         <div class="task" id="task">...</div>
         <input type="number" id="answer" placeholder="?" autocomplete="off">
         <button id="checkBtn" onclick="checkAnswer()">Провери</button>
@@ -154,6 +193,7 @@
         <div class="summary-box">
             <div class="stat-correct">✔ Верни отговори: <span id="finalCorrect">0</span></div>
             <div class="stat-wrong">✖ Грешни отговори: <span id="finalWrong">0</span></div>
+            <div class="stat-time">⏱ Общо време: <span id="finalTime">00:00</span></div>
         </div>
         <button onclick="resetQuiz()">Нов тест</button>
     </div>
@@ -166,6 +206,28 @@
     let currentQuestion = 1;
     let totalQuestions = 15;
     let isWaiting = false;
+    let secondsElapsed = 0;
+    let timerInterval = null;
+
+    function formatTime(totalSeconds) {
+        const mins = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+        const secs = (totalSeconds % 60).toString().padStart(2, '0');
+        return `${mins}:${secs}`;
+    }
+
+    function startTimer() {
+        secondsElapsed = 0;
+        document.getElementById('timer').textContent = '00:00';
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            secondsElapsed++;
+            document.getElementById('timer').textContent = formatTime(secondsElapsed);
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+    }
 
     function startQuiz() {
         totalQuestions = parseInt(document.getElementById('totalQuestions').value);
@@ -174,10 +236,14 @@
         currentQuestion = 1;
 
         document.getElementById('totalNum').textContent = totalQuestions;
+        document.getElementById('liveCorrect').textContent = '0';
+        document.getElementById('liveWrong').textContent = '0';
+
         document.getElementById('setupScreen').classList.add('hidden');
         document.getElementById('resultScreen').classList.add('hidden');
         document.getElementById('quizScreen').classList.remove('hidden');
 
+        startTimer();
         generateTask();
     }
 
@@ -222,49 +288,3 @@
 
         const input = document.getElementById('answer');
         const userAnswer = parseInt(input.value);
-        const feedback = document.getElementById('feedback');
-
-        if (isNaN(userAnswer)) return;
-
-        isWaiting = true;
-        input.disabled = true;
-
-        if (userAnswer === currentResult) {
-            correctCount++;
-            feedback.textContent = 'Браво! Верен отговор!';
-            feedback.className = 'feedback correct';
-        } else {
-            wrongCount++;
-            feedback.textContent = `Грешка! Верният отговор е ${currentResult}.`;
-            feedback.className = 'feedback wrong';
-        }
-
-        setTimeout(() => {
-            if (currentQuestion < totalQuestions) {
-                currentQuestion++;
-                generateTask();
-            } else {
-                showResults();
-            }
-        }, 1200);
-    }
-
-    function showResults() {
-        document.getElementById('quizScreen').classList.add('hidden');
-        document.getElementById('resultScreen').classList.remove('hidden');
-        document.getElementById('finalCorrect').textContent = correctCount;
-        document.getElementById('finalWrong').textContent = wrongCount;
-    }
-
-    function resetQuiz() {
-        document.getElementById('resultScreen').classList.add('hidden');
-        document.getElementById('setupScreen').classList.remove('hidden');
-    }
-
-    document.getElementById('answer').addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') checkAnswer();
-    });
-</script>
-
-</body>
-</html>
