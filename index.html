@@ -7,12 +7,9 @@
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            /* Картинка на заден план с математически мотиви */
-            background-image: linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.45)),
-                              url('https://unsplash.com');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
+            background-color: #1e3a8a;
+            /* Вградена цветна математическа картинка за фон (работи винаги, без външни линкове) */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='220' height='220' viewBox='0 0 220 220'%3E%3Crect width='220' height='220' fill='%231e3a8a'/%3E%3Cg fill='%2360a5fa' fill-opacity='0.22' font-family='sans-serif' font-weight='bold' font-size='28'%3E%3Ctext x='20' y='45'%3E1 + 2%3C/text%3E%3Ctext x='130' y='40'%3E8 - 3%3C/text%3E%3Ctext x='35' y='115'%3E5 + 3%3C/text%3E%3Ctext x='135' y='125'%3E7 - 4%3C/text%3E%3Ctext x='20' y='185'%3E4 + 4%3C/text%3E%3Ctext x='130' y='190'%3E6 - 1%3C/text%3E%3C/g%3E%3Cg fill='%23fbbf24' fill-opacity='0.28'%3E%3Ccircle cx='110' cy='70' r='5'/%3E%3Ccircle cx='85' cy='155' r='6'/%3E%3Ccircle cx='185' cy='80' r='4'/%3E%3Cpolygon points='110,15 113,23 121,23 115,28 117,36 110,31 103,36 105,28 99,23 107,23'/%3E%3C/g%3E%3C/svg%3E");
             display: flex;
             justify-content: center;
             align-items: center;
@@ -22,14 +19,13 @@
             box-sizing: border-box;
         }
         .card {
-            background: rgba(255, 255, 255, 0.96);
+            background: #ffffff;
             padding: 30px 35px;
-            border-radius: 18px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
             text-align: center;
             max-width: 420px;
             width: 100%;
-            backdrop-filter: blur(6px);
         }
         h1 { font-size: 1.4rem; color: #1e293b; margin-top: 0; margin-bottom: 18px; }
         .controls {
@@ -106,7 +102,6 @@
             border: none;
             border-radius: 10px;
             cursor: pointer;
-            transition: background-color 0.2s;
         }
         button:hover { background-color: #2563eb; }
         .feedback {
@@ -117,7 +112,7 @@
         }
         .correct { color: #16a34a; }
         .wrong { color: #dc2626; }
-        .hidden { display: none; }
+        .hidden { display: none !important; }
         .summary-box {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -137,9 +132,8 @@
 <body>
 
 <div class="card">
-    <h1>Задачи (числа 1 – 8) • v3</h1>
+    <h1>Задачи (числа 1 – 8) • v4</h1>
 
-    <!-- Начален екран с настройки -->
     <div id="setupScreen">
         <div class="controls">
             <div class="control-row">
@@ -167,10 +161,9 @@
                 </select>
             </div>
         </div>
-        <button onclick="startQuiz()">Започни теста</button>
+        <button type="button" id="startBtn">Започни теста</button>
     </div>
 
-    <!-- Екран за решаване -->
     <div id="quizScreen" class="hidden">
         <div class="status-bar">
             <span>Задача <span id="currentNum">1</span>/<span id="totalNum">15</span></span>
@@ -183,11 +176,10 @@
 
         <div class="task" id="task">...</div>
         <input type="number" id="answer" placeholder="?" autocomplete="off">
-        <button id="checkBtn" onclick="checkAnswer()">Провери</button>
+        <button type="button" id="checkBtn">Провери</button>
         <div class="feedback" id="feedback"></div>
     </div>
 
-    <!-- Финален екран с резултати -->
     <div id="resultScreen" class="hidden">
         <h2>Край на теста!</h2>
         <div class="summary-box">
@@ -195,96 +187,76 @@
             <div class="stat-wrong">✖ Грешни отговори: <span id="finalWrong">0</span></div>
             <div class="stat-time">⏱ Общо време: <span id="finalTime">00:00</span></div>
         </div>
-        <button onclick="resetQuiz()">Нов тест</button>
+        <button type="button" id="resetBtn">Нов тест</button>
     </div>
 </div>
 
 <script>
-    let currentResult = 0;
-    let correctCount = 0;
-    let wrongCount = 0;
-    let currentQuestion = 1;
-    let totalQuestions = 15;
-    let isWaiting = false;
-    let secondsElapsed = 0;
-    let timerInterval = null;
+    document.addEventListener('DOMContentLoaded', function () {
+        let currentResult = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let currentQuestion = 1;
+        let totalQuestions = 15;
+        let isWaiting = false;
+        let secondsElapsed = 0;
+        let timerInterval = null;
 
-    function formatTime(totalSeconds) {
-        const mins = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
-        const secs = (totalSeconds % 60).toString().padStart(2, '0');
-        return `${mins}:${secs}`;
-    }
+        const setupScreen = document.getElementById('setupScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const answerInput = document.getElementById('answer');
+        const feedback = document.getElementById('feedback');
 
-    function startTimer() {
-        secondsElapsed = 0;
-        document.getElementById('timer').textContent = '00:00';
-        clearInterval(timerInterval);
-        timerInterval = setInterval(() => {
-            secondsElapsed++;
-            document.getElementById('timer').textContent = formatTime(secondsElapsed);
-        }, 1000);
-    }
-
-    function stopTimer() {
-        clearInterval(timerInterval);
-    }
-
-    function startQuiz() {
-        totalQuestions = parseInt(document.getElementById('totalQuestions').value);
-        correctCount = 0;
-        wrongCount = 0;
-        currentQuestion = 1;
-
-        document.getElementById('totalNum').textContent = totalQuestions;
-        document.getElementById('liveCorrect').textContent = '0';
-        document.getElementById('liveWrong').textContent = '0';
-
-        document.getElementById('setupScreen').classList.add('hidden');
-        document.getElementById('resultScreen').classList.add('hidden');
-        document.getElementById('quizScreen').classList.remove('hidden');
-
-        startTimer();
-        generateTask();
-    }
-
-    function generateTask() {
-        isWaiting = false;
-        document.getElementById('currentNum').textContent = currentQuestion;
-        document.getElementById('feedback').textContent = '';
-
-        const limit = parseInt(document.getElementById('maxLimit').value);
-        const canAdd = limit >= 2;
-        const isAddition = canAdd && (Math.random() > 0.5);
-        let a, b;
-
-        if (isAddition) {
-            const maxA = Math.min(8, limit - 1);
-            a = Math.floor(Math.random() * maxA) + 1;
-            const maxB = Math.min(8, limit - a);
-            b = Math.floor(Math.random() * maxB) + 1;
-            currentResult = a + b;
-            document.getElementById('task').textContent = `${a} + ${b} =`;
-        } else {
-            let max, min;
-            do {
-                a = Math.floor(Math.random() * 8) + 1;
-                b = Math.floor(Math.random() * 8) + 1;
-                max = Math.max(a, b);
-                min = Math.min(a, b);
-            } while ((max - min) > limit);
-
-            currentResult = max - min;
-            document.getElementById('task').textContent = `${max} - ${min} =`;
+        function formatTime(totalSeconds) {
+            const mins = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+            const secs = (totalSeconds % 60).toString().padStart(2, '0');
+            return mins + ':' + secs;
         }
 
-        const input = document.getElementById('answer');
-        input.value = '';
-        input.disabled = false;
-        input.focus();
-    }
+        function startTimer() {
+            secondsElapsed = 0;
+            document.getElementById('timer').textContent = '00:00';
+            clearInterval(timerInterval);
+            timerInterval = setInterval(function () {
+                secondsElapsed++;
+                document.getElementById('timer').textContent = formatTime(secondsElapsed);
+            }, 1000);
+        }
 
-    function checkAnswer() {
-        if (isWaiting) return;
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
 
-        const input = document.getElementById('answer');
-        const userAnswer = parseInt(input.value);
+        function startQuiz() {
+            totalQuestions = parseInt(document.getElementById('totalQuestions').value, 10);
+            correctCount = 0;
+            wrongCount = 0;
+            currentQuestion = 1;
+
+            document.getElementById('totalNum').textContent = totalQuestions;
+            document.getElementById('liveCorrect').textContent = '0';
+            document.getElementById('liveWrong').textContent = '0';
+
+            setupScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            startTimer();
+            generateTask();
+        }
+
+        function generateTask() {
+            isWaiting = false;
+            document.getElementById('currentNum').textContent = currentQuestion;
+            feedback.textContent = '';
+
+            const limit = parseInt(document.getElementById('maxLimit').value, 10);
+            const canAdd = limit >= 2;
+            const isAddition = canAdd && (Math.random() > 0.5);
+            let a, b;
+
+            if (isAddition) {
+                const maxA = Math.min(8, limit - 1);
+                a = Math.floor(Math.random() * maxA) + 1;
+                const maxB = Math.min(8, limit - a);
