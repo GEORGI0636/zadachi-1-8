@@ -3,97 +3,119 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Задачи 1 - 8</title>
+    <title>Задачи с цифрите от 1 до 8</title>
     <style>
         body {
-            font-family: sans-serif;
-            background-color: #e2e8f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
+            height: 100vh;
             margin: 0;
-            padding: 15px;
         }
         .card {
-            background: #fff;
-            padding: 25px;
-            border-radius: 18px;
+            background: white;
+            padding: 30px 40px;
+            border-radius: 16px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
             text-align: center;
-            max-width: 390px;
+            max-width: 400px;
             width: 100%;
         }
-        h1 { font-size: 1.35rem; color: #1e293b; margin: 0 0 15px; }
-        .box {
+        h1 { font-size: 1.4rem; color: #334155; margin-bottom: 15px; }
+        .controls {
             background: #f8fafc;
-            padding: 14px;
-            border-radius: 12px;
-            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
             margin-bottom: 15px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.95rem;
+            color: #475569;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
-        .row {
+        .control-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
-            font-size: 1rem;
         }
-        .row:last-child { margin-bottom: 0; }
         select {
             padding: 6px 10px;
-            font-size: 1rem;
+            font-size: 0.95rem;
             border-radius: 6px;
             border: 1px solid #cbd5e1;
+            background: white;
             font-weight: bold;
+            color: #0f172a;
+            cursor: pointer;
         }
-        .bar {
-            display: flex;
-            justify-content: space-between;
-            background: #f1f5f9;
-            padding: 8px 12px;
-            border-radius: 8px;
+        .progress { font-size: 1rem; color: #64748b; margin-bottom: 10px; font-weight: 500; }
+        .timer-text { color: #2563eb; font-weight: bold; margin-left: 10px; }
+        .task {
+            font-size: 2.8rem;
             font-weight: bold;
-            font-size: 0.9rem;
-            margin-bottom: 15px;
+            color: #0f172a;
+            margin: 15px 0;
         }
-        .task { font-size: 2.8rem; font-weight: bold; margin: 15px 0; color: #0f172a; }
         input {
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             width: 110px;
             padding: 8px;
             text-align: center;
             border: 2px solid #cbd5e1;
             border-radius: 8px;
+            outline: none;
         }
+        input:focus { border-color: #3b82f6; }
         button {
+            display: block;
             width: 100%;
-            margin-top: 18px;
-            padding: 13px;
+            margin-top: 20px;
+            padding: 12px;
             font-size: 1.1rem;
             font-weight: bold;
-            color: #fff;
-            background: #3b82f6;
+            color: white;
+            background-color: #3b82f6;
             border: none;
-            border-radius: 10px;
+            border-radius: 8px;
             cursor: pointer;
         }
-        .feedback { margin-top: 12px; font-weight: bold; min-height: 22px; }
-        .ok { color: #16a34a; }
-        .err { color: #dc2626; }
-        .hide { display: none; }
+        button:hover { background-color: #2563eb; }
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 24px;
+            font-size: 1.05rem;
+        }
+        .correct { color: #16a34a; }
+        .wrong { color: #dc2626; }
+        .hidden { display: none; }
+        .summary-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+        .stat-correct { color: #16a34a; font-weight: bold; margin-bottom: 10px; }
+        .stat-wrong { color: #dc2626; font-weight: bold; margin-bottom: 10px; }
+        .stat-time { color: #2563eb; font-weight: bold; }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h1>Задачи (1 – 8) • v7</h1>
+    <h1>Задачи (числа 1 – 8)</h1>
 
-    <div id="s1">
-        <div class="box">
-            <div class="row">
-                <span>Отговорът да е до:</span>
-                <select id="lim">
+    <!-- Начален екран с настройки -->
+    <div id="setupScreen">
+        <div class="controls">
+            <div class="control-row">
+                <label for="maxLimit">Отговорът да е до:</label>
+                <select id="maxLimit">
                     <option value="1">1</option>
                     <option value="2">2</option>
                     <option value="3">3</option>
@@ -104,140 +126,168 @@
                     <option value="8" selected>8</option>
                     <option value="9">9</option>
                     <option value="10">10</option>
-                    <option value="16">До 16</option>
+                    <option value="16">Без ограничение (до 16)</option>
                 </select>
             </div>
-            <div class="row">
-                <span>Брой задачи:</span>
-                <select id="tot">
-                    <option value="15" selected>15</option>
-                    <option value="20">20</option>
-                    <option value="30">30</option>
+            <div class="control-row">
+                <label for="totalQuestions">Брой задачи:</label>
+                <select id="totalQuestions">
+                    <option value="15" selected>15 задачи</option>
+                    <option value="20">20 задачи</option>
+                    <option value="30">30 задачи</option>
                 </select>
             </div>
         </div>
-        <button onclick="go()">Започни теста</button>
+        <button onclick="startQuiz()">Започни теста</button>
     </div>
 
-    <div id="s2" class="hide">
-        <div class="bar">
-            <span><span id="cNum">1</span>/<span id="tNum">15</span></span>
-            <span class="ok">✔ <span id="lOk">0</span></span>
-            <span class="err">✖ <span id="lErr">0</span></span>
-            <span style="color:#2563eb">⏱ <span id="tm">00:00</span></span>
+    <!-- Екран за решаване -->
+    <div id="quizScreen" class="hidden">
+        <div class="progress">
+            Задача <span id="currentNum">1</span> от <span id="totalNum">15</span>
+            <span class="timer-text">⏱ <span id="timer">00:00</span></span>
         </div>
-        <div class="task" id="tsk">...</div>
-        <input type="number" id="ans" placeholder="?">
-        <button onclick="chk()">Провери</button>
-        <div class="feedback" id="fb"></div>
+        <div class="task" id="task">...</div>
+        <input type="number" id="answer" placeholder="?" autocomplete="off">
+        <button id="checkBtn" onclick="checkAnswer()">Провери</button>
+        <div class="feedback" id="feedback"></div>
     </div>
 
-    <div id="s3" class="hide">
+    <!-- Финален екран с резултати -->
+    <div id="resultScreen" class="hidden">
         <h2>Край на теста!</h2>
-        <div class="box" style="font-size:1.15rem">
-            <div class="ok" style="margin-bottom:8px">✔ Верни: <span id="fOk">0</span></div>
-            <div class="err" style="margin-bottom:8px">✖ Грешни: <span id="fErr">0</span></div>
-            <div style="color:#2563eb;font-weight:bold">⏱ Време: <span id="fTm">00:00</span></div>
+        <div class="summary-box">
+            <div class="stat-correct">✔ Верни отговори: <span id="finalCorrect">0</span></div>
+            <div class="stat-wrong">✖ Грешни отговори: <span id="finalWrong">0</span></div>
+            <div class="stat-time">⏱ Време: <span id="finalTime">00:00</span></div>
         </div>
-        <button onclick="rst()">Нов тест</button>
+        <button onclick="resetQuiz()">Нов тест</button>
     </div>
 </div>
 
 <script>
-var res = 0, ok = 0, err = 0, cur = 1, tot = 15, wait = false, sec = 0, tmr = null;
+    let currentResult = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let currentQuestion = 1;
+    let totalQuestions = 15;
+    let isWaiting = false;
+    let seconds = 0;
+    let timerInterval = null;
 
-function fmt(s) {
-    var m = Math.floor(s / 60), r = s % 60;
-    return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
-}
-
-function go() {
-    tot = parseInt(document.getElementById("tot").value);
-    ok = 0; err = 0; cur = 1; sec = 0;
-    document.getElementById("tNum").innerText = tot;
-    document.getElementById("lOk").innerText = "0";
-    document.getElementById("lErr").innerText = "0";
-    document.getElementById("tm").innerText = "00:00";
-    document.getElementById("s1").className = "hide";
-    document.getElementById("s3").className = "hide";
-    document.getElementById("s2").className = "";
-    clearInterval(tmr);
-    tmr = setInterval(function() {
-        sec++;
-        document.getElementById("tm").innerText = fmt(sec);
-    }, 1000);
-    nxt();
-}
-
-function nxt() {
-    wait = false;
-    document.getElementById("cNum").innerText = cur;
-    document.getElementById("fb").innerText = "";
-    var lim = parseInt(document.getElementById("lim").value);
-    var add = (lim >= 2) && (Math.random() > 0.5);
-    var a, b;
-    if (add) {
-        a = Math.floor(Math.random() * Math.min(8, lim - 1)) + 1;
-        b = Math.floor(Math.random() * Math.min(8, lim - a)) + 1;
-        res = a + b;
-        document.getElementById("tsk").innerText = a + " + " + b + " =";
-    } else {
-        var mx, mn;
-        do {
-            a = Math.floor(Math.random() * 8) + 1;
-            b = Math.floor(Math.random() * 8) + 1;
-            mx = Math.max(a, b); mn = Math.min(a, b);
-        } while ((mx - mn) > lim);
-        res = mx - mn;
-        document.getElementById("tsk").innerText = mx + " - " + mn + " =";
+    function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
     }
-    var inp = document.getElementById("ans");
-    inp.value = "";
-    inp.disabled = false;
-    inp.focus();
-}
 
-function chk() {
-    if (wait) return;
-    var inp = document.getElementById("ans");
-    var val = parseInt(inp.value);
-    if (isNaN(val)) return;
-    wait = true;
-    inp.disabled = true;
-    var fb = document.getElementById("fb");
-    if (val === res) {
-        ok++;
-        document.getElementById("lOk").innerText = ok;
-        fb.innerText = "Браво! Верен отговор!";
-        fb.className = "feedback ok";
-    } else {
-        err++;
-        document.getElementById("lErr").innerText = err;
-        fb.innerText = "Грешка! Верният отговор е " + res;
-        fb.className = "feedback err";
+    function startQuiz() {
+        totalQuestions = parseInt(document.getElementById('totalQuestions').value);
+        correctCount = 0;
+        wrongCount = 0;
+        currentQuestion = 1;
+        seconds = 0;
+
+        document.getElementById('totalNum').textContent = totalQuestions;
+        document.getElementById('timer').textContent = '00:00';
+        document.getElementById('setupScreen').classList.add('hidden');
+        document.getElementById('resultScreen').classList.add('hidden');
+        document.getElementById('quizScreen').classList.remove('hidden');
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            seconds++;
+            document.getElementById('timer').textContent = formatTime(seconds);
+        }, 1000);
+
+        generateTask();
     }
-    setTimeout(function() {
-        if (cur < tot) { cur++; nxt(); }
-        else {
-            clearInterval(tmr);
-            document.getElementById("s2").className = "hide";
-            document.getElementById("s3").className = "";
-            document.getElementById("fOk").innerText = ok;
-            document.getElementById("fErr").innerText = err;
-            document.getElementById("fTm").innerText = fmt(sec);
+
+    function generateTask() {
+        isWaiting = false;
+        document.getElementById('currentNum').textContent = currentQuestion;
+        document.getElementById('feedback').textContent = '';
+
+        const limit = parseInt(document.getElementById('maxLimit').value);
+        const canAdd = limit >= 2;
+        const isAddition = canAdd && (Math.random() > 0.5);
+        let a, b;
+
+        if (isAddition) {
+            const maxA = Math.min(8, limit - 1);
+            a = Math.floor(Math.random() * maxA) + 1;
+            const maxB = Math.min(8, limit - a);
+            b = Math.floor(Math.random() * maxB) + 1;
+            currentResult = a + b;
+            document.getElementById('task').textContent = `${a} + ${b} =`;
+        } else {
+            let max, min;
+            do {
+                a = Math.floor(Math.random() * 8) + 1;
+                b = Math.floor(Math.random() * 8) + 1;
+                max = Math.max(a, b);
+                min = Math.min(a, b);
+            } while ((max - min) > limit);
+
+            currentResult = max - min;
+            document.getElementById('task').textContent = `${max} - ${min} =`;
         }
-    }, 1100);
-}
 
-function rst() {
-    clearInterval(tmr);
-    document.getElementById("s3").className = "hide";
-    document.getElementById("s1").className = "";
-}
+        const input = document.getElementById('answer');
+        input.value = '';
+        input.disabled = false;
+        input.focus();
+    }
 
-document.getElementById("ans").onkeypress = function(e) {
-    if (e.key === "Enter" || e.keyCode === 13) chk();
-};
+    function checkAnswer() {
+        if (isWaiting) return;
+
+        const input = document.getElementById('answer');
+        const userAnswer = parseInt(input.value);
+        const feedback = document.getElementById('feedback');
+
+        if (isNaN(userAnswer)) return;
+
+        isWaiting = true;
+        input.disabled = true;
+
+        if (userAnswer === currentResult) {
+            correctCount++;
+            feedback.textContent = 'Браво! Верен отговор!';
+            feedback.className = 'feedback correct';
+        } else {
+            wrongCount++;
+            feedback.textContent = `Грешка! Верният отговор е ${currentResult}.`;
+            feedback.className = 'feedback wrong';
+        }
+
+        setTimeout(() => {
+            if (currentQuestion < totalQuestions) {
+                currentQuestion++;
+                generateTask();
+            } else {
+                showResults();
+            }
+        }, 1200);
+    }
+
+    function showResults() {
+        clearInterval(timerInterval);
+        document.getElementById('quizScreen').classList.add('hidden');
+        document.getElementById('resultScreen').classList.remove('hidden');
+        document.getElementById('finalCorrect').textContent = correctCount;
+        document.getElementById('finalWrong').textContent = wrongCount;
+        document.getElementById('finalTime').textContent = formatTime(seconds);
+    }
+
+    function resetQuiz() {
+        clearInterval(timerInterval);
+        document.getElementById('resultScreen').classList.add('hidden');
+        document.getElementById('setupScreen').classList.remove('hidden');
+    }
+
+    document.getElementById('answer').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') checkAnswer();
+    });
 </script>
-</body>
-</html>
+
