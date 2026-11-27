@@ -20,20 +20,47 @@
             border-radius: 16px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
             text-align: center;
-            max-width: 350px;
+            max-width: 400px;
             width: 100%;
         }
-        h1 { font-size: 1.4rem; color: #334155; margin-bottom: 10px; }
-        .score { font-size: 1rem; color: #64748b; margin-bottom: 20px; }
+        h1 { font-size: 1.4rem; color: #334155; margin-bottom: 15px; }
+        .controls {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.95rem;
+            color: #475569;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        select {
+            padding: 5px 10px;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-weight: bold;
+            color: #0f172a;
+            cursor: pointer;
+        }
+        .progress { font-size: 1rem; color: #64748b; margin-bottom: 10px; font-weight: 500; }
         .task {
             font-size: 2.8rem;
             font-weight: bold;
             color: #0f172a;
-            margin: 20px 0;
+            margin: 15px 0;
         }
         input {
             font-size: 1.5rem;
-            width: 100px;
+            width: 110px;
             padding: 8px;
             text-align: center;
             border: 2px solid #cbd5e1;
@@ -59,35 +86,113 @@
             margin-top: 15px;
             font-weight: bold;
             min-height: 24px;
+            font-size: 1.05rem;
         }
         .correct { color: #16a34a; }
         .wrong { color: #dc2626; }
+        .hidden { display: none; }
+        .summary-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+        .stat-correct { color: #16a34a; font-weight: bold; margin-bottom: 10px; }
+        .stat-wrong { color: #dc2626; font-weight: bold; }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h1>Задачи (1 – 8)</h1>
-    <div class="score">Верни отговори: <span id="score">0</span></div>
-    <div class="task" id="task">...</div>
-    <input type="number" id="answer" placeholder="?" autocomplete="off">
-    <button onclick="checkAnswer()">Провери</button>
-    <div class="feedback" id="feedback"></div>
+    <h1>Задачи (числа 1 – 8)</h1>
+
+    <!-- Начален екран с настройки -->
+    <div id="setupScreen">
+        <div class="controls">
+            <div class="control-row">
+                <label for="maxLimit">Отговорът да е до:</label>
+                <select id="maxLimit">
+                    <option value="8" selected>8</option>
+                    <option value="10">10</option>
+                    <option value="16">16</option>
+                </select>
+            </div>
+            <div class="control-row">
+                <label for="totalQuestions">Брой задачи:</label>
+                <select id="totalQuestions">
+                    <option value="5">5 задачи</option>
+                    <option value="10" selected>10 задачи</option>
+                    <option value="15">15 задачи</option>
+                    <option value="20">20 задачи</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="startQuiz()">Започни теста</button>
+    </div>
+
+    <!-- Екран за решаване -->
+    <div id="quizScreen" class="hidden">
+        <div class="progress">Задача <span id="currentNum">1</span> от <span id="totalNum">10</span></div>
+        <div class="task" id="task">...</div>
+        <input type="number" id="answer" placeholder="?" autocomplete="off">
+        <button id="checkBtn" onclick="checkAnswer()">Провери</button>
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- Финален екран с резултати -->
+    <div id="resultScreen" class="hidden">
+        <h2>Край на теста!</h2>
+        <div class="summary-box">
+            <div class="stat-correct">✔ Верни отговори: <span id="finalCorrect">0</span></div>
+            <div class="stat-wrong">✖ Грешни отговори: <span id="finalWrong">0</span></div>
+        </div>
+        <button onclick="resetQuiz()">Нов тест</button>
+    </div>
 </div>
 
 <script>
     let currentResult = 0;
-    let score = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let currentQuestion = 1;
+    let totalQuestions = 10;
+    let isWaiting = false;
+
+    function startQuiz() {
+        totalQuestions = parseInt(document.getElementById('totalQuestions').value);
+        correctCount = 0;
+        wrongCount = 0;
+        currentQuestion = 1;
+
+        document.getElementById('totalNum').textContent = totalQuestions;
+        document.getElementById('setupScreen').classList.add('hidden');
+        document.getElementById('resultScreen').classList.add('hidden');
+        document.getElementById('quizScreen').classList.remove('hidden');
+
+        generateTask();
+    }
 
     function generateTask() {
-        const a = Math.floor(Math.random() * 8) + 1;
-        const b = Math.floor(Math.random() * 8) + 1;
+        isWaiting = false;
+        document.getElementById('currentNum').textContent = currentQuestion;
+        document.getElementById('feedback').textContent = '';
+
+        const limit = parseInt(document.getElementById('maxLimit').value);
         const isAddition = Math.random() > 0.5;
+        let a, b;
 
         if (isAddition) {
+            const maxA = Math.min(8, limit - 1);
+            a = Math.floor(Math.random() * maxA) + 1;
+            const maxB = Math.min(8, limit - a);
+            b = Math.floor(Math.random() * maxB) + 1;
             currentResult = a + b;
             document.getElementById('task').textContent = `${a} + ${b} =`;
         } else {
+            a = Math.floor(Math.random() * 8) + 1;
+            b = Math.floor(Math.random() * 8) + 1;
             const max = Math.max(a, b);
             const min = Math.min(a, b);
             currentResult = max - min;
@@ -96,37 +201,58 @@
 
         const input = document.getElementById('answer');
         input.value = '';
+        input.disabled = false;
         input.focus();
     }
 
     function checkAnswer() {
-        const userAnswer = parseInt(document.getElementById('answer').value);
+        if (isWaiting) return;
+
+        const input = document.getElementById('answer');
+        const userAnswer = parseInt(input.value);
         const feedback = document.getElementById('feedback');
 
         if (isNaN(userAnswer)) return;
 
+        isWaiting = true;
+        input.disabled = true;
+
         if (userAnswer === currentResult) {
-            score++;
-            document.getElementById('score').textContent = score;
+            correctCount++;
             feedback.textContent = 'Браво! Верен отговор!';
             feedback.className = 'feedback correct';
-            setTimeout(() => {
-                feedback.textContent = '';
-                generateTask();
-            }, 900);
         } else {
-            feedback.textContent = 'Опитай пак!';
+            wrongCount++;
+            feedback.textContent = `Грешка! Верният отговор е ${currentResult}.`;
             feedback.className = 'feedback wrong';
         }
+
+        setTimeout(() => {
+            if (currentQuestion < totalQuestions) {
+                currentQuestion++;
+                generateTask();
+            } else {
+                showResults();
+            }
+        }, 1200);
+    }
+
+    function showResults() {
+        document.getElementById('quizScreen').classList.add('hidden');
+        document.getElementById('resultScreen').classList.remove('hidden');
+        document.getElementById('finalCorrect').textContent = correctCount;
+        document.getElementById('finalWrong').textContent = wrongCount;
+    }
+
+    function resetQuiz() {
+        document.getElementById('resultScreen').classList.add('hidden');
+        document.getElementById('setupScreen').classList.remove('hidden');
     }
 
     document.getElementById('answer').addEventListener('keypress', function (e) {
         if (e.key === 'Enter') checkAnswer();
     });
-
-    generateTask();
 </script>
 
 </body>
 </html>
-
