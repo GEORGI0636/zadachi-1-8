@@ -15,10 +15,13 @@ h1{font-size:1.4rem;color:#1e293b;margin:0 0 15px}
 .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .row:last-child{margin-bottom:0}
 select{padding:6px 10px;font-size:1rem;border-radius:6px;border:1px solid #cbd5e1;font-weight:bold}
-.task{font-size:2.5rem;font-weight:bold;margin:15px 0;display:flex;justify-content:center;align-items:center;gap:8px}
-input.abox{font-size:2rem;font-weight:bold;width:70px;height:52px;text-align:center;border:3px solid #3b82f6;border-radius:8px;background:#eff6ff}
-button{width:100%;margin-top:15px;padding:12px;font-size:1.1rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:8px;cursor:pointer}
-.fb{margin-top:12px;font-weight:bold;min-height:22px}
+.task{font-size:3rem;font-weight:bold;margin:20px 0;display:flex;justify-content:center;align-items:center;gap:14px;color:#0f172a}
+.sign-box{display:inline-flex;justify-content:center;align-items:center;width:58px;height:58px;border:3px dashed #3b82f6;border-radius:10px;background:#eff6ff;color:#2563eb;font-size:2.4rem}
+.sign-btns{display:flex;gap:12px;margin-top:15px}
+.sign-btn{flex:1;padding:16px;font-size:2.2rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:12px;cursor:pointer;margin-top:0}
+.sign-btn:hover{background:#2563eb}
+button.main-btn{width:100%;margin-top:15px;padding:12px;font-size:1.1rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:8px;cursor:pointer}
+.fb{margin-top:14px;font-weight:bold;min-height:24px;font-size:1.05rem}
 .ok{color:#16a34a}.err{color:#dc2626}.hide{display:none}
 </style>
 </head>
@@ -28,24 +31,17 @@ button{width:100%;margin-top:15px;padding:12px;font-size:1.1rem;font-weight:bold
 <a href="index.html">Пресмятане</a>
 <a href="izbor.html">Избор + / -</a>
 <a href="zadachi.html">Задачи</a>
-<a href="izbor2.html" class="active">Избор</a>
+<a href="izbor2.html" class="active">Сравняване</a>
 </div>
-<h1>Задачи за 1 клас</h1>
+<h1>Сравни числата (&lt;, =, &gt;)</h1>
 
 <div id="s1">
 <div class="box">
-<div class="row"><span>Действие:</span>
-<select id="op">
-<option value="plus">Само събиране (+)</option>
-<option value="minus">Само изваждане (-)</option>
-<option value="mix" selected>Смесено (+ и -)</option>
-</select></div>
-<div class="row"><span>Равенството да е до:</span>
+<div class="row"><span>Числата да са до:</span>
 <select id="lim">
-<option value="1">1</option><option value="2">2</option><option value="3">3</option>
-<option value="4">4</option><option value="5">5</option><option value="6">6</option>
-<option value="7">7</option><option value="8" selected>8</option><option value="9">9</option>
-<option value="10">10</option><option value="16">До 16</option>
+<option value="2">2</option><option value="3">3</option><option value="4">4</option>
+<option value="5">5</option><option value="6">6</option><option value="7">7</option>
+<option value="8" selected>8</option><option value="9">9</option><option value="10">10</option>
 </select></div>
 <div class="row"><span>Брой задачи:</span>
 <select id="tot">
@@ -54,13 +50,21 @@ button{width:100%;margin-top:15px;padding:12px;font-size:1.1rem;font-weight:bold
 <option value="30">30 задачи</option>
 </select></div>
 </div>
-<button onclick="start()">Започни теста</button>
+<button class="main-btn" onclick="start()">Започни теста</button>
 </div>
 
 <div id="s2" class="hide">
 <div>Задача <span id="cn">1</span> от <span id="tn">15</span> | <b style="color:#2563eb" id="tm">00:00</b></div>
-<div class="task" id="tsk"></div>
-<button onclick="chk()">Провери</button>
+<div class="task">
+<span id="n1">3</span>
+<span class="sign-box" id="sbox">?</span>
+<span id="n2">7</span>
+</div>
+<div class="sign-btns">
+<button class="sign-btn" onclick="chk('<')">&lt;</button>
+<button class="sign-btn" onclick="chk('=')">=</button>
+<button class="sign-btn" onclick="chk('>')">&gt;</button>
+</div>
 <div class="fb" id="fb"></div>
 </div>
 
@@ -71,12 +75,12 @@ button{width:100%;margin-top:15px;padding:12px;font-size:1.1rem;font-weight:bold
 <div class="err" style="margin:8px 0">Грешни: <span id="ferr">0</span></div>
 <div style="color:#2563eb;font-weight:bold">Време: <span id="ftm">00:00</span></div>
 </div>
-<button onclick="rst()">Нов тест</button>
+<button class="main-btn" onclick="rst()">Нов тест</button>
 </div>
 </div>
 
 <script>
-var res=0,ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null;
+var resSign="=",ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null;
 function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
 function start(){
 tot=parseInt(document.getElementById("tot").value);ok=0;err=0;cur=1;sec=0;
@@ -90,40 +94,58 @@ tmr=setInterval(function(){sec++;document.getElementById("tm").innerText=fmt(sec
 nxt();
 }
 function nxt(){
-wait=false;document.getElementById("cn").innerText=cur;document.getElementById("fb").innerText="";
+wait=false;
+document.getElementById("cn").innerText=cur;
+document.getElementById("fb").innerText="";
+var sb=document.getElementById("sbox");
+sb.innerText="?";
+sb.style.color="#2563eb";
+sb.style.borderColor="#3b82f6";
+
 var lim=parseInt(document.getElementById("lim").value);
-var opMode=document.getElementById("op").value;
-var add=(opMode==="plus")||(opMode==="mix"&&lim>=2&&Math.random()>0.5);
-if(opMode==="plus"&&lim<2)add=false;
-var a,b,op,total;
-if(add){
-a=Math.floor(Math.random()*Math.min(8,lim-1))+1;
-b=Math.floor(Math.random()*Math.min(8,lim-a))+1;
-op="+";total=a+b;
-}else{
-var x,y;
-do{x=Math.floor(Math.random()*8)+1;y=Math.floor(Math.random()*8)+1;a=Math.max(x,y);b=Math.min(x,y);}while((a-b)>lim);
-op="-";total=a-b;
+var maxNum=Math.min(8,lim);
+var a=Math.floor(Math.random()*maxNum)+1;
+var b=Math.floor(Math.random()*maxNum)+1;
+
+// За да се пада "=" по-често (около 1 от 4 задачи)
+if(Math.random()<0.25){b=a;}
+
+if(a<b){resSign="<";}
+else if(a>b){resSign=">";}
+else{resSign="=";}
+
+document.getElementById("n1").innerText=a;
+document.getElementById("n2").innerText=b;
 }
-var box='<input type="number" id="ans" class="abox" placeholder="?">';
-if(Math.random()>0.5){res=a;document.getElementById("tsk").innerHTML=box+'<span>'+op+' '+b+' = '+total+'</span>';}
-else{res=b;document.getElementById("tsk").innerHTML='<span>'+a+' '+op+'</span>'+box+'<span>= '+total+'</span>';}
-var inp=document.getElementById("ans");
-inp.onkeypress=function(e){if(e.key==="Enter"||e.keyCode===13)chk();};
-inp.focus();
-}
-function chk(){
+function chk(chosen){
 if(wait)return;
-var inp=document.getElementById("ans"),v=parseInt(inp.value);
-if(isNaN(v))return;
-wait=true;inp.disabled=true;
+wait=true;
+var sb=document.getElementById("sbox");
+sb.innerText=resSign;
 var fb=document.getElementById("fb");
-if(v===res){ok++;fb.innerText="Браво! Верен отговор!";fb.className="fb ok";}
-else{err++;fb.innerText="Грешка! Верният отговор е "+res;fb.className="fb err";}
+if(chosen===resSign){
+ok++;
+sb.style.color="#16a34a";
+sb.style.borderColor="#16a34a";
+fb.innerText="Браво! Верен знак!";
+fb.className="fb ok";
+}else{
+err++;
+sb.style.color="#dc2626";
+sb.style.borderColor="#dc2626";
+fb.innerText="Грешка! Верният знак е " + resSign;
+fb.className="fb err";
+}
 setTimeout(function(){
 if(cur<tot){cur++;nxt();}
-else{clearInterval(tmr);document.getElementById("s2").className="hide";document.getElementById("s3").className="";
-document.getElementById("fok").innerText=ok;document.getElementById("ferr").innerText=err;document.getElementById("ftm").innerText=fmt(sec);}
+else{
+clearInterval(tmr);
+document.getElementById("s2").className="hide";
+document.getElementById("s3").className="";
+document.getElementById("fok").innerText=ok;
+document.getElementById("ferr").innerText=err;
+document.getElementById("ftm").innerText=fmt(sec);
+}
 },1100);
 }
 function rst(){clearInterval(tmr);document.getElementById("s3").className="hide";document.getElementById("s1").className="";}
