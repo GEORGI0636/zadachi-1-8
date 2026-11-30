@@ -15,8 +15,8 @@ h1{font-size:1.4rem;color:#1e293b;margin:0 0 15px}
 .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .row:last-child{margin-bottom:0}
 select{padding:6px 10px;font-size:1rem;border-radius:6px;border:1px solid #cbd5e1;font-weight:bold}
-.task{font-size:3rem;font-weight:bold;margin:20px 0;display:flex;justify-content:center;align-items:center;gap:14px;color:#0f172a}
-.sign-box{display:inline-flex;justify-content:center;align-items:center;width:58px;height:58px;border:3px dashed #3b82f6;border-radius:10px;background:#eff6ff;color:#2563eb;font-size:2.4rem}
+.task{font-size:2.4rem;font-weight:bold;margin:20px 0;display:flex;justify-content:center;align-items:center;gap:12px;color:#0f172a;flex-wrap:wrap}
+.sign-box{display:inline-flex;justify-content:center;align-items:center;width:54px;height:54px;border:3px dashed #3b82f6;border-radius:10px;background:#eff6ff;color:#2563eb;font-size:2.2rem}
 .sign-btns{display:flex;gap:12px;margin-top:15px}
 .sign-btn{flex:1;padding:16px;font-size:2.2rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:12px;cursor:pointer;margin-top:0}
 .sign-btn:hover{background:#2563eb}
@@ -33,11 +33,18 @@ button.main-btn{width:100%;margin-top:15px;padding:12px;font-size:1.1rem;font-we
 <a href="zadachi.html">Задачи</a>
 <a href="izbor2.html" class="active">Сравняване</a>
 </div>
-<h1>Сравни числата (&lt;, =, &gt;)</h1>
+<h1>Сравняване (&lt;, =, &gt;)</h1>
 
 <div id="s1">
 <div class="box">
-<div class="row"><span>Числата да са до:</span>
+<div class="row"><span>Вид задачи:</span>
+<select id="ctype">
+<option value="nums" selected>Само числа (3 ? 5)</option>
+<option value="expr">Израз и число (3 + 2 ? 6)</option>
+<option value="both">Два израза (3 + 2 ? 7 - 1)</option>
+<option value="mix">Смесено</option>
+</select></div>
+<div class="row"><span>Стойност до:</span>
 <select id="lim">
 <option value="2">2</option><option value="3">3</option><option value="4">4</option>
 <option value="5">5</option><option value="6">6</option><option value="7">7</option>
@@ -82,6 +89,21 @@ button.main-btn{width:100%;margin-top:15px;padding:12px;font-size:1.1rem;font-we
 <script>
 var resSign="=",ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null;
 function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
+
+function makeExpr(lim){
+var add=(lim>=2)&&(Math.random()>0.5);
+var a,b;
+if(add){
+a=Math.floor(Math.random()*Math.min(8,lim-1))+1;
+b=Math.floor(Math.random()*Math.min(8,lim-a))+1;
+return {txt:a+" + "+b,val:a+b};
+}else{
+var x,y,mx,mn;
+do{x=Math.floor(Math.random()*8)+1;y=Math.floor(Math.random()*8)+1;mx=Math.max(x,y);mn=Math.min(x,y);}while((mx-mn)>lim);
+return {txt:mx+" - "+mn,val:mx-mn};
+}
+}
+
 function start(){
 tot=parseInt(document.getElementById("tot").value);ok=0;err=0;cur=1;sec=0;
 document.getElementById("tn").innerText=tot;
@@ -93,6 +115,7 @@ clearInterval(tmr);
 tmr=setInterval(function(){sec++;document.getElementById("tm").innerText=fmt(sec);},1000);
 nxt();
 }
+
 function nxt(){
 wait=false;
 document.getElementById("cn").innerText=cur;
@@ -104,19 +127,46 @@ sb.style.borderColor="#3b82f6";
 
 var lim=parseInt(document.getElementById("lim").value);
 var maxNum=Math.min(8,lim);
-var a=Math.floor(Math.random()*maxNum)+1;
-var b=Math.floor(Math.random()*maxNum)+1;
-
-// За да се пада "=" по-често (около 1 от 4 задачи)
-if(Math.random()<0.25){b=a;}
-
-if(a<b){resSign="<";}
-else if(a>b){resSign=">";}
-else{resSign="=";}
-
-document.getElementById("n1").innerText=a;
-document.getElementById("n2").innerText=b;
+var mode=document.getElementById("ctype").value;
+if(mode==="mix"){
+var r=Math.random();
+mode=r<0.34?"nums":(r<0.67?"expr":"both");
 }
+
+var leftTxt="",rightTxt="",v1=0,v2=0;
+
+if(mode==="nums"){
+v1=Math.floor(Math.random()*maxNum)+1;
+v2=Math.floor(Math.random()*maxNum)+1;
+if(Math.random()<0.25)v2=v1;
+leftTxt=String(v1);
+rightTxt=String(v2);
+}else if(mode==="expr"){
+var e1=makeExpr(lim);
+v1=e1.val;
+v2=Math.floor(Math.random()*maxNum)+1;
+if(Math.random()<0.25 && v1>=1 && v1<=maxNum)v2=v1;
+if(Math.random()>0.5){
+leftTxt=e1.txt;rightTxt=String(v2);
+}else{
+leftTxt=String(v2);rightTxt=e1.txt;
+var tmp=v1;v1=v2;v2=tmp;
+}
+}else{
+var e1=makeExpr(lim);
+var e2=makeExpr(lim);
+leftTxt=e1.txt;v1=e1.val;
+rightTxt=e2.txt;v2=e2.val;
+}
+
+if(v1<v2)resSign="<";
+else if(v1>v2)resSign=">";
+else resSign="=";
+
+document.getElementById("n1").innerText=leftTxt;
+document.getElementById("n2").innerText=rightTxt;
+}
+
 function chk(chosen){
 if(wait)return;
 wait=true;
