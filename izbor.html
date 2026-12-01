@@ -17,9 +17,9 @@ h1{font-size:1.35rem;color:#1e293b;margin:0}
 .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .row:last-child{margin-bottom:0}
 select{padding:6px 10px;font-size:1rem;border-radius:6px;border:1px solid #cbd5e1;font-weight:bold}
-.task{font-size:2.3rem;font-weight:bold;margin:18px 0;display:flex;justify-content:center;align-items:center;gap:12px;color:#0f172a;flex-wrap:wrap}
+.task{font-size:2.6rem;font-weight:bold;margin:18px 0;display:flex;justify-content:center;align-items:center;gap:10px;color:#0f172a}
 .sign-box{display:inline-flex;justify-content:center;align-items:center;width:54px;height:54px;border:3px dashed #3b82f6;border-radius:10px;background:#eff6ff;color:#2563eb;font-size:2.2rem}
-.sign-btns{display:flex;gap:12px;margin-top:12px}
+.sign-btns{display:flex;gap:15px;margin-top:12px}
 .sign-btn{flex:1;padding:15px;font-size:2.2rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:12px;cursor:pointer;margin-top:0}
 button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:8px;cursor:pointer}
 .help-btn{width:100%;background:#f59e0b;color:#fff;border:none;border-radius:8px;margin-top:10px;padding:8px;font-size:.95rem;font-weight:bold;cursor:pointer}
@@ -36,26 +36,19 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 <div class="card">
 <div class="nav">
 <a href="index.html">Пресмятане</a>
-<a href="izbor.html">Избор + / -</a>
+<a href="izbor.html" class="active">Избор + / -</a>
 <a href="zadachi.html">Задачи</a>
-<a href="izbor2.html" class="active">Сравняване</a>
+<a href="izbor2.html">Сравняване</a>
 <a href="verijki.html">Пресмятане на 3 числа</a>
 </div>
 <div class="top-bar">
-<h1>Сравняване (&lt;, =, &gt;)</h1>
+<h1>Избери + или -</h1>
 <button type="button" id="sndBtn" class="snd-btn" onclick="togSnd()">🔊 Звук: ВКЛ</button>
 </div>
 
 <div id="s1">
 <div class="box">
-<div class="row"><span>Вид задачи:</span>
-<select id="ctype">
-<option value="nums" selected>Само числа (3 ? 5)</option>
-<option value="expr">Израз и число (3 + 2 ? 6)</option>
-<option value="both">Два израза (3 + 2 ? 7 - 1)</option>
-<option value="mix">Смесено</option>
-</select></div>
-<div class="row"><span>Стойност до:</span><select id="lim"></select></div>
+<div class="row"><span>Сборът да е равен на:</span><select id="lim"></select></div>
 <div class="row"><span>Брой задачи:</span>
 <select id="tot">
 <option value="15" selected>15 задачи</option>
@@ -68,11 +61,10 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 
 <div id="s2" class="hide">
 <div>Задача <span id="cn">1</span> от <span id="tn">15</span> | <b style="color:#2563eb" id="tm">00:00</b></div>
-<div class="task"><span id="n1">3</span><span class="sign-box" id="sbox">?</span><span id="n2">7</span></div>
+<div class="task"><span id="n1">5</span><span class="sign-box" id="sbox">?</span><span id="n2">3</span><span>=</span><span id="ntot">8</span></div>
 <div class="sign-btns">
-<button class="sign-btn" onclick="chk('<')">&lt;</button>
-<button class="sign-btn" onclick="chk('=')">=</button>
-<button class="sign-btn" onclick="chk('>')">&gt;</button>
+<button class="sign-btn" onclick="chk('+')">+</button>
+<button class="sign-btn" onclick="chk('-')">-</button>
 </div>
 <button type="button" class="help-btn" onclick="togAxis()">📏 Помощ (числова ос до 20)</button>
 <div id="axis" class="axis hide"></div>
@@ -93,7 +85,7 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 </div>
 
 <script>
-var resSign="=",ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null,curTxt="",mistakes=[],soundOn=true,audioCtx=null;
+var resSign="+",ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null,curTxt="",mistakes=[],soundOn=true,audioCtx=null;
 (function(){
 var opts="";for(var i=2;i<=20;i++)opts+='<option value="'+i+'"'+(i===8?' selected':'')+'>'+i+'</option>';
 document.getElementById("lim").innerHTML=opts;
@@ -113,11 +105,6 @@ else if(t==="win"){[523.25,659.25,783.99,1046.5].forEach(function(f,i){var o=aud
 }
 function togAxis(){var a=document.getElementById("axis");a.className=a.className.indexOf("hide")>-1?"axis":"axis hide";}
 function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
-function makeExpr(lim){
-var add=Math.random()>0.5,a,b;
-if(add){a=Math.floor(Math.random()*(lim-1))+1;b=Math.floor(Math.random()*(lim-a))+1;return {txt:a+" + "+b,val:a+b};}
-else{a=Math.floor(Math.random()*lim)+1;b=Math.floor(Math.random()*a)+1;return {txt:a+" - "+b,val:a-b};}
-}
 function start(){
 tot=parseInt(document.getElementById("tot").value);ok=0;err=0;cur=1;sec=0;mistakes=[];
 document.getElementById("tn").innerText=tot;document.getElementById("tm").innerText="00:00";
@@ -128,22 +115,19 @@ nxt();
 function nxt(){
 wait=false;document.getElementById("cn").innerText=cur;document.getElementById("fb").innerText="";
 var sb=document.getElementById("sbox");sb.innerText="?";sb.style.color="#2563eb";sb.style.borderColor="#3b82f6";
-var lim=parseInt(document.getElementById("lim").value),mode=document.getElementById("ctype").value;
-if(mode==="mix"){var r=Math.random();mode=r<0.34?"nums":(r<0.67?"expr":"both");}
-var leftTxt="",rightTxt="",v1=0,v2=0;
-if(mode==="nums"){
-v1=Math.floor(Math.random()*lim)+1;v2=Math.floor(Math.random()*lim)+1;
-if(Math.random()<0.25)v2=v1;leftTxt=String(v1);rightTxt=String(v2);
-}else if(mode==="expr"){
-var e1=makeExpr(lim);v1=e1.val;v2=Math.floor(Math.random()*lim)+1;
-if(Math.random()<0.25&&v1>=1&&v1<=lim)v2=v1;
-if(Math.random()>0.5){leftTxt=e1.txt;rightTxt=String(v2);}else{leftTxt=String(v2);rightTxt=e1.txt;var tmp=v1;v1=v2;v2=tmp;}
+var lim=parseInt(document.getElementById("lim").value);
+var add=Math.random()>0.5,a,b,total;
+if(add){
+a=Math.floor(Math.random()*(lim-1))+1;
+b=Math.floor(Math.random()*(lim-a))+1;
+total=a+b;resSign="+";
 }else{
-var e1=makeExpr(lim),e2=makeExpr(lim);leftTxt=e1.txt;v1=e1.val;rightTxt=e2.txt;v2=e2.val;
+a=Math.floor(Math.random()*lim)+1;
+b=Math.floor(Math.random()*a)+1;
+total=a-b;resSign="-";
 }
-resSign=v1<v2?"<":(v1>v2?">":"=");
-curTxt=leftTxt+" "+resSign+" "+rightTxt;
-document.getElementById("n1").innerText=leftTxt;document.getElementById("n2").innerText=rightTxt;
+curTxt=a+" "+resSign+" "+b+" = "+total;
+document.getElementById("n1").innerText=a;document.getElementById("n2").innerText=b;document.getElementById("ntot").innerText=total;
 }
 function chk(chosen){
 if(wait)return;wait=true;
@@ -159,3 +143,10 @@ document.getElementById("fok").innerText=ok;document.getElementById("ferr").inne
 var pct=ok/tot;
 document.getElementById("stars").innerText=pct>=0.85?"⭐⭐⭐ 🏆":(pct>=0.5?"⭐⭐ 😊":"⭐ 💪");
 var eb=document.getElementById("errBox");
+if(mistakes.length>0){eb.innerHTML="<b>Сгрешени задачи:</b>"+mistakes.map(function(m){return "<div>• "+m+"</div>";}).join("");eb.className="err-list";}
+else{eb.className="err-list hide";}
+}
+function rst(){clearInterval(tmr);document.getElementById("s3").className="hide";document.getElementById("s1").className="";}
+</script>
+</body>
+</html>
