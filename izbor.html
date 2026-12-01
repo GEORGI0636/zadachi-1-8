@@ -10,7 +10,9 @@ body{font-family:sans-serif;background:#f0f4f8;display:flex;justify-content:cent
 .nav{display:flex;flex-wrap:wrap;background:#e2e8f0;padding:4px;border-radius:10px;margin-bottom:15px;gap:4px}
 .nav a{flex:1 1 auto;padding:7px 6px;font-size:.82rem;font-weight:bold;text-decoration:none;color:#475569;border-radius:8px;white-space:nowrap}
 .nav a.active{background:#fff;color:#2563eb}
-h1{font-size:1.35rem;color:#1e293b;margin:0 0 15px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+h1{font-size:1.35rem;color:#1e293b;margin:0}
+.snd-btn{width:auto;margin:0;padding:6px 10px;font-size:.82rem;background:#e2e8f0;color:#334155;border:none;border-radius:8px;cursor:pointer;font-weight:bold}
 .box{background:#f8fafc;padding:15px;border-radius:10px;margin-bottom:15px;border:1px solid #e2e8f0}
 .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .row:last-child{margin-bottom:0}
@@ -21,7 +23,7 @@ select{padding:6px 10px;font-size:1rem;border-radius:6px;border:1px solid #cbd5e
 .sign-btn{flex:1;padding:15px;font-size:2.2rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:12px;cursor:pointer;margin-top:0}
 button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:8px;cursor:pointer}
 .help-btn{width:100%;background:#f59e0b;color:#fff;border:none;border-radius:8px;margin-top:10px;padding:8px;font-size:.95rem;font-weight:bold;cursor:pointer}
-.axis{display:flex;justify-content:space-between;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:6px 4px;margin-top:10px;font-weight:bold;font-size:.8rem;color:#92400e;overflow-x:auto}
+.axis{display:flex;justify-content:space-between;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:6px 2px;margin-top:10px;font-weight:bold;font-size:.75rem;color:#92400e;overflow-x:auto}
 .axis span{flex:1;min-width:16px;text-align:center}
 .fb{margin-top:12px;font-weight:bold;min-height:22px}
 .ok{color:#16a34a}.err{color:#dc2626}.hide{display:none}
@@ -39,17 +41,14 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 <a href="izbor2.html">Сравняване</a>
 <a href="verijki.html">Верижки</a>
 </div>
+<div class="top-bar">
 <h1>Избери + или -</h1>
+<button type="button" id="sndBtn" class="snd-btn" onclick="togSnd()">🔊 Звук: ВКЛ</button>
+</div>
 
 <div id="s1">
 <div class="box">
-<div class="row"><span>Равенството да е до:</span>
-<select id="lim">
-<option value="1">1</option><option value="2">2</option><option value="3">3</option>
-<option value="4">4</option><option value="5">5</option><option value="6">6</option>
-<option value="7">7</option><option value="8" selected>8</option><option value="9">9</option>
-<option value="10">10</option><option value="16">До 16</option>
-</select></div>
+<div class="row"><span>Равенството да е до:</span><select id="lim"></select></div>
 <div class="row"><span>Брой задачи:</span>
 <select id="tot">
 <option value="15" selected>15 задачи</option>
@@ -67,7 +66,7 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 <button class="sign-btn" onclick="chk('+')">+</button>
 <button class="sign-btn" onclick="chk('-')">-</button>
 </div>
-<button type="button" class="help-btn" onclick="togAxis()">📏 Помощ (числова ос)</button>
+<button type="button" class="help-btn" onclick="togAxis()">📏 Помощ (числова ос до 20)</button>
 <div id="axis" class="axis hide"></div>
 <div class="fb" id="fb"></div>
 </div>
@@ -86,8 +85,24 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 </div>
 
 <script>
-var resSign="+",ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null,curTxt="",mistakes=[];
-(function(){var h="";for(var i=1;i<=16;i++)h+="<span>"+i+"</span>";document.getElementById("axis").innerHTML=h;})();
+var resSign="+",ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null,curTxt="",mistakes=[],soundOn=true,audioCtx=null;
+(function(){
+var opts="";for(var i=2;i<=20;i++)opts+='<option value="'+i+'"'+(i===8?' selected':'')+'>'+i+'</option>';
+document.getElementById("lim").innerHTML=opts;
+var h="";for(var j=1;j<=20;j++)h+="<span>"+j+"</span>";
+document.getElementById("axis").innerHTML=h;
+})();
+function togSnd(){soundOn=!soundOn;document.getElementById("sndBtn").innerText=soundOn?"🔊 Звук: ВКЛ":"🔇 Звук: ИЗКЛ";}
+function playTone(t){
+if(!soundOn)return;
+try{
+if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+var n=audioCtx.currentTime;
+if(t==="ok"){[523.25,659.25].forEach(function(f,i){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.setValueAtTime(f,n+i*.12);g.gain.setValueAtTime(.18,n+i*.12);g.gain.exponentialRampToValueAtTime(.001,n+i*.12+.25);o.connect(g);g.connect(audioCtx.destination);o.start(n+i*.12);o.stop(n+i*.12+.25);});}
+else if(t==="err"){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="triangle";o.frequency.setValueAtTime(190,n);o.frequency.linearRampToValueAtTime(130,n+.3);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.32);o.connect(g);g.connect(audioCtx.destination);o.start(n);o.stop(n+.32);}
+else if(t==="win"){[523.25,659.25,783.99,1046.5].forEach(function(f,i){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.setValueAtTime(f,n+i*.13);g.gain.setValueAtTime(.18,n+i*.13);g.gain.exponentialRampToValueAtTime(.001,n+i*.13+.35);o.connect(g);g.connect(audioCtx.destination);o.start(n+i*.13);o.stop(n+i*.13+.35);});}
+}catch(e){}
+}
 function togAxis(){var a=document.getElementById("axis");a.className=a.className.indexOf("hide")>-1?"axis":"axis hide";}
 function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
 function start(){
@@ -101,11 +116,15 @@ function nxt(){
 wait=false;document.getElementById("cn").innerText=cur;document.getElementById("fb").innerText="";
 var sb=document.getElementById("sbox");sb.innerText="?";sb.style.color="#2563eb";sb.style.borderColor="#3b82f6";
 var lim=parseInt(document.getElementById("lim").value);
-var add=(lim>=2)&&(Math.random()>0.5),a,b,total;
+var add=Math.random()>0.5,a,b,total;
 if(add){
-a=Math.floor(Math.random()*Math.min(8,lim-1))+1;b=Math.floor(Math.random()*Math.min(8,lim-a))+1;total=a+b;resSign="+";
+a=Math.floor(Math.random()*(lim-1))+1;
+b=Math.floor(Math.random()*(lim-a))+1;
+total=a+b;resSign="+";
 }else{
-var x,y;do{x=Math.floor(Math.random()*8)+1;y=Math.floor(Math.random()*8)+1;a=Math.max(x,y);b=Math.min(x,y);}while((a-b)>lim);total=a-b;resSign="-";
+a=Math.floor(Math.random()*lim)+1;
+b=Math.floor(Math.random()*a)+1;
+total=a-b;resSign="-";
 }
 curTxt=a+" "+resSign+" "+b+" = "+total;
 document.getElementById("n1").innerText=a;document.getElementById("n2").innerText=b;document.getElementById("ntot").innerText=total;
@@ -114,12 +133,12 @@ function chk(chosen){
 if(wait)return;wait=true;
 var sb=document.getElementById("sbox");sb.innerText=resSign;
 var fb=document.getElementById("fb");
-if(chosen===resSign){ok++;sb.style.color="#16a34a";sb.style.borderColor="#16a34a";fb.innerText="Браво! Верен знак!";fb.className="fb ok";}
-else{err++;mistakes.push(curTxt+" (ти избра "+chosen+")");sb.style.color="#dc2626";sb.style.borderColor="#dc2626";fb.innerText="Грешка! Верният знак е "+resSign;fb.className="fb err";}
+if(chosen===resSign){ok++;playTone("ok");sb.style.color="#16a34a";sb.style.borderColor="#16a34a";fb.innerText="Браво! Верен знак!";fb.className="fb ok";}
+else{err++;playTone("err");mistakes.push(curTxt+" (ти избра "+chosen+")");sb.style.color="#dc2626";sb.style.borderColor="#dc2626";fb.innerText="Грешка! Верният знак е "+resSign;fb.className="fb err";}
 setTimeout(function(){if(cur<tot){cur++;nxt();}else{endQuiz();}},1100);
 }
 function endQuiz(){
-clearInterval(tmr);document.getElementById("s2").className="hide";document.getElementById("s3").className="";
+clearInterval(tmr);playTone("win");document.getElementById("s2").className="hide";document.getElementById("s3").className="";
 document.getElementById("fok").innerText=ok;document.getElementById("ferr").innerText=err;document.getElementById("ftm").innerText=fmt(sec);
 var pct=ok/tot;
 document.getElementById("stars").innerText=pct>=0.85?"⭐⭐⭐ 🏆":(pct>=0.5?"⭐⭐ 😊":"⭐ 💪");
