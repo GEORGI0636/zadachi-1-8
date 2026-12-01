@@ -27,7 +27,7 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 .axis span{flex:1;min-width:16px;text-align:center}
 .fb{margin-top:12px;font-weight:bold;min-height:22px}
 .ok{color:#16a34a}.err{color:#dc2626}.hide{display:none}
-.stars{font-size:2.2rem;margin-bottom:8px}
+.stars{font-size:3.5rem;margin-bottom:8px;line-height:1.1}
 .err-list{text-align:left;background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:10px;margin-top:12px;font-size:.92rem;color:#9f1239;max-height:140px;overflow-y:auto}
 .err-list div{margin-bottom:4px}
 </style>
@@ -55,7 +55,16 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 <option value="both">Два израза (3 + 2 ? 7 - 1)</option>
 <option value="mix">Смесено</option>
 </select></div>
-<div class="row"><span>Стойност до:</span><select id="lim"></select></div>
+<div class="row"><span>Стойност до:</span>
+<select id="lim">
+<option value="2">2</option><option value="3">3</option><option value="4">4</option>
+<option value="5">5</option><option value="6">6</option><option value="7">7</option>
+<option value="8" selected>8</option><option value="9">9</option><option value="10">10</option>
+<option value="11">11</option><option value="12">12</option><option value="13">13</option>
+<option value="14">14</option><option value="15">15</option><option value="16">16</option>
+<option value="17">17</option><option value="18">18</option><option value="19">19</option>
+<option value="20">20</option>
+</select></div>
 <div class="row"><span>Брой задачи:</span>
 <select id="tot">
 <option value="15" selected>15 задачи</option>
@@ -75,12 +84,15 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 <button class="sign-btn" onclick="chk('>')">&gt;</button>
 </div>
 <button type="button" class="help-btn" onclick="togAxis()">📏 Помощ (числова ос до 20)</button>
-<div id="axis" class="axis hide"></div>
+<div id="axis" class="axis hide">
+<span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+<span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
+</div>
 <div class="fb" id="fb"></div>
 </div>
 
 <div id="s3" class="hide">
-<div class="stars" id="stars">⭐⭐⭐</div>
+<div class="stars" id="stars">😄</div>
 <h2 style="margin:0 0 12px">Край на теста!</h2>
 <div class="box" style="font-size:1.1rem">
 <div class="ok">✔ Верни: <span id="fok">0</span></div>
@@ -94,12 +106,6 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 
 <script>
 var resSign="=",ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null,curTxt="",mistakes=[],soundOn=true,audioCtx=null;
-(function(){
-var opts="";for(var i=2;i<=20;i++)opts+='<option value="'+i+'"'+(i===8?' selected':'')+'>'+i+'</option>';
-document.getElementById("lim").innerHTML=opts;
-var h="";for(var j=1;j<=20;j++)h+="<span>"+j+"</span>";
-document.getElementById("axis").innerHTML=h;
-})();
 function togSnd(){soundOn=!soundOn;document.getElementById("sndBtn").innerText=soundOn?"🔊 Звук: ВКЛ":"🔇 Звук: ИЗКЛ";}
 function playTone(t){
 if(!soundOn)return;
@@ -150,12 +156,3 @@ if(wait)return;wait=true;
 var sb=document.getElementById("sbox");sb.innerText=resSign;
 var fb=document.getElementById("fb");
 if(chosen===resSign){ok++;playTone("ok");sb.style.color="#16a34a";sb.style.borderColor="#16a34a";fb.innerText="Браво! Верен знак!";fb.className="fb ok";}
-else{err++;playTone("err");mistakes.push(curTxt+" (ти избра "+chosen+")");sb.style.color="#dc2626";sb.style.borderColor="#dc2626";fb.innerText="Грешка! Верният знак е "+resSign;fb.className="fb err";}
-setTimeout(function(){if(cur<tot){cur++;nxt();}else{endQuiz();}},1100);
-}
-function endQuiz(){
-clearInterval(tmr);playTone("win");document.getElementById("s2").className="hide";document.getElementById("s3").className="";
-document.getElementById("fok").innerText=ok;document.getElementById("ferr").innerText=err;document.getElementById("ftm").innerText=fmt(sec);
-var pct=ok/tot;
-document.getElementById("stars").innerText=pct>=0.85?"⭐⭐⭐ 🏆":(pct>=0.5?"⭐⭐ 😐":"⭐ 😠");
-var eb=document.getElementById("errBox");
