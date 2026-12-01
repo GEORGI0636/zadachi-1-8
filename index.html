@@ -5,21 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Задачи за 1 клас</title>
 <style>
-body{font-family:sans-serif;background:#f0f4f8;display:flex;justify-content:center;align-items:center;height:100vh;margin:0}
-.card{background:#fff;padding:25px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,.1);text-align:center;max-width:420px;width:94%}
-.nav{display:flex;background:#e2e8f0;padding:4px;border-radius:10px;margin-bottom:15px;gap:4px}
-.nav a{flex:1;padding:8px 2px;font-size:.82rem;font-weight:bold;text-decoration:none;color:#475569;border-radius:8px}
+body{font-family:sans-serif;background:#f0f4f8;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:12px;box-sizing:border-box}
+.card{background:#fff;padding:22px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,.1);text-align:center;max-width:440px;width:100%}
+.nav{display:flex;flex-wrap:wrap;background:#e2e8f0;padding:4px;border-radius:10px;margin-bottom:15px;gap:4px}
+.nav a{flex:1 1 auto;padding:7px 6px;font-size:.82rem;font-weight:bold;text-decoration:none;color:#475569;border-radius:8px;white-space:nowrap}
 .nav a.active{background:#fff;color:#2563eb}
-h1{font-size:1.4rem;color:#1e293b;margin:0 0 15px}
+h1{font-size:1.35rem;color:#1e293b;margin:0 0 15px}
 .box{background:#f8fafc;padding:15px;border-radius:10px;margin-bottom:15px;border:1px solid #e2e8f0}
 .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .row:last-child{margin-bottom:0}
 select{padding:6px 10px;font-size:1rem;border-radius:6px;border:1px solid #cbd5e1;font-weight:bold}
 .task{font-size:2.8rem;font-weight:bold;margin:15px 0}
 input{font-size:1.6rem;width:100px;padding:8px;text-align:center;border:2px solid #cbd5e1;border-radius:8px}
-button{width:100%;margin-top:15px;padding:12px;font-size:1.1rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:8px;cursor:pointer}
+button{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:8px;cursor:pointer}
+.help-btn{background:#f59e0b;margin-top:10px;padding:8px;font-size:.95rem}
+.axis{display:flex;justify-content:space-between;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:6px 4px;margin-top:10px;font-weight:bold;font-size:.8rem;color:#92400e;overflow-x:auto}
+.axis span{flex:1;min-width:16px;text-align:center}
 .fb{margin-top:12px;font-weight:bold;min-height:22px}
 .ok{color:#16a34a}.err{color:#dc2626}.hide{display:none}
+.stars{font-size:2.2rem;margin-bottom:8px}
+.err-list{text-align:left;background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:10px;margin-top:12px;font-size:.92rem;color:#9f1239;max-height:140px;overflow-y:auto}
+.err-list div{margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -29,6 +35,7 @@ button{width:100%;margin-top:15px;padding:12px;font-size:1.1rem;font-weight:bold
 <a href="izbor.html">Избор + / -</a>
 <a href="zadachi.html">Задачи</a>
 <a href="izbor2.html">Сравняване</a>
+<a href="verijki.html">Верижки</a>
 </div>
 <h1>Задачи за 1 клас</h1>
 
@@ -56,32 +63,34 @@ button{width:100%;margin-top:15px;padding:12px;font-size:1.1rem;font-weight:bold
 <div class="task" id="tsk">...</div>
 <input type="number" id="ans" placeholder="?">
 <button onclick="chk()">Провери</button>
+<button type="button" class="help-btn" onclick="togAxis()">📏 Помощ (числова ос)</button>
+<div id="axis" class="axis hide"></div>
 <div class="fb" id="fb"></div>
 </div>
 
 <div id="s3" class="hide">
-<h2>Край на теста!</h2>
-<div class="box" style="font-size:1.2rem">
-<div class="ok">Верни: <span id="fok">0</span></div>
-<div class="err" style="margin:8px 0">Грешни: <span id="ferr">0</span></div>
-<div style="color:#2563eb;font-weight:bold">Време: <span id="ftm">00:00</span></div>
+<div class="stars" id="stars">⭐⭐⭐</div>
+<h2 style="margin:0 0 12px">Край на теста!</h2>
+<div class="box" style="font-size:1.1rem">
+<div class="ok">✔ Верни: <span id="fok">0</span></div>
+<div class="err" style="margin:6px 0">✖ Грешни: <span id="ferr">0</span></div>
+<div style="color:#2563eb;font-weight:bold">⏱ Време: <span id="ftm">00:00</span></div>
 </div>
+<div id="errBox" class="err-list hide"></div>
 <button onclick="rst()">Нов тест</button>
 </div>
 </div>
 
 <script>
-var res=0,ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null;
+var res=0,ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null,curTxt="",mistakes=[];
+(function(){var h="";for(var i=1;i<=16;i++)h+="<span>"+i+"</span>";document.getElementById("axis").innerHTML=h;})();
+function togAxis(){var a=document.getElementById("axis");a.className=a.className.indexOf("hide")>-1?"axis":"axis hide";}
 function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
 function start(){
-tot=parseInt(document.getElementById("tot").value);ok=0;err=0;cur=1;sec=0;
-document.getElementById("tn").innerText=tot;
-document.getElementById("tm").innerText="00:00";
-document.getElementById("s1").className="hide";
-document.getElementById("s3").className="hide";
-document.getElementById("s2").className="";
-clearInterval(tmr);
-tmr=setInterval(function(){sec++;document.getElementById("tm").innerText=fmt(sec);},1000);
+tot=parseInt(document.getElementById("tot").value);ok=0;err=0;cur=1;sec=0;mistakes=[];
+document.getElementById("tn").innerText=tot;document.getElementById("tm").innerText="00:00";
+document.getElementById("s1").className="hide";document.getElementById("s3").className="hide";document.getElementById("s2").className="";
+clearInterval(tmr);tmr=setInterval(function(){sec++;document.getElementById("tm").innerText=fmt(sec);},1000);
 nxt();
 }
 function nxt(){
@@ -91,12 +100,13 @@ var add=(lim>=2)&&(Math.random()>0.5),a,b;
 if(add){
 a=Math.floor(Math.random()*Math.min(8,lim-1))+1;
 b=Math.floor(Math.random()*Math.min(8,lim-a))+1;
-res=a+b;document.getElementById("tsk").innerText=a+" + "+b+" =";
+res=a+b;curTxt=a+" + "+b;
 }else{
 var mx,mn;
 do{a=Math.floor(Math.random()*8)+1;b=Math.floor(Math.random()*8)+1;mx=Math.max(a,b);mn=Math.min(a,b);}while((mx-mn)>lim);
-res=mx-mn;document.getElementById("tsk").innerText=mx+" - "+mn+" =";
+res=mx-mn;curTxt=mx+" - "+mn;
 }
+document.getElementById("tsk").innerText=curTxt+" =";
 var inp=document.getElementById("ans");inp.value="";inp.disabled=false;inp.focus();
 }
 function chk(){
@@ -106,12 +116,20 @@ if(isNaN(v))return;
 wait=true;inp.disabled=true;
 var fb=document.getElementById("fb");
 if(v===res){ok++;fb.innerText="Браво! Верен отговор!";fb.className="fb ok";}
-else{err++;fb.innerText="Грешка! Верният отговор е "+res;fb.className="fb err";}
+else{err++;mistakes.push(curTxt+" = "+res+" (ти написа "+v+")");fb.innerText="Грешка! Верният отговор е "+res;fb.className="fb err";}
 setTimeout(function(){
 if(cur<tot){cur++;nxt();}
-else{clearInterval(tmr);document.getElementById("s2").className="hide";document.getElementById("s3").className="";
-document.getElementById("fok").innerText=ok;document.getElementById("ferr").innerText=err;document.getElementById("ftm").innerText=fmt(sec);}
+else{endQuiz();}
 },1100);
+}
+function endQuiz(){
+clearInterval(tmr);document.getElementById("s2").className="hide";document.getElementById("s3").className="";
+document.getElementById("fok").innerText=ok;document.getElementById("ferr").innerText=err;document.getElementById("ftm").innerText=fmt(sec);
+var pct=ok/tot;
+document.getElementById("stars").innerText=pct>=0.85?"⭐⭐⭐ 🏆":(pct>=0.5?"⭐⭐ 😊":"⭐ 💪");
+var eb=document.getElementById("errBox");
+if(mistakes.length>0){eb.innerHTML="<b>Сгрешени задачи:</b>"+mistakes.map(function(m){return "<div>• "+m+"</div>";}).join("");eb.className="err-list";}
+else{eb.className="err-list hide";}
 }
 function rst(){clearInterval(tmr);document.getElementById("s3").className="hide";document.getElementById("s1").className="";}
 document.getElementById("ans").onkeypress=function(e){if(e.key==="Enter"||e.keyCode===13)chk();};
