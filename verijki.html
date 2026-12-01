@@ -10,17 +10,19 @@ body{font-family:sans-serif;background:#f0f4f8;display:flex;justify-content:cent
 .nav{display:flex;flex-wrap:wrap;background:#e2e8f0;padding:4px;border-radius:10px;margin-bottom:15px;gap:4px}
 .nav a{flex:1 1 auto;padding:7px 6px;font-size:.82rem;font-weight:bold;text-decoration:none;color:#475569;border-radius:8px;white-space:nowrap}
 .nav a.active{background:#fff;color:#2563eb}
-h1{font-size:1.35rem;color:#1e293b;margin:0 0 15px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+h1{font-size:1.35rem;color:#1e293b;margin:0}
+.snd-btn{width:auto;margin:0;padding:6px 10px;font-size:.82rem;background:#e2e8f0;color:#334155;border:none;border-radius:8px;cursor:pointer;font-weight:bold}
 .box{background:#f8fafc;padding:15px;border-radius:10px;margin-bottom:15px;border:1px solid #e2e8f0}
 .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .row:last-child{margin-bottom:0}
 select{padding:6px 10px;font-size:1rem;border-radius:6px;border:1px solid #cbd5e1;font-weight:bold}
 .task{font-size:2.4rem;font-weight:bold;margin:15px 0}
 input{font-size:1.6rem;width:100px;padding:8px;text-align:center;border:2px solid #cbd5e1;border-radius:8px}
-button{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:8px;cursor:pointer}
-.help-btn{background:#f59e0b;margin-top:10px;padding:8px;font-size:.95rem}
-.axis{display:flex;justify-content:space-between;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:6px 4px;margin-top:10px;font-weight:bold;font-size:.85rem;color:#92400e;overflow-x:auto}
-.axis span{flex:1;min-width:18px;text-align:center}
+button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:8px;cursor:pointer}
+.help-btn{width:100%;background:#f59e0b;color:#fff;border:none;border-radius:8px;margin-top:10px;padding:8px;font-size:.95rem;font-weight:bold;cursor:pointer}
+.axis{display:flex;justify-content:space-between;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:6px 2px;margin-top:10px;font-weight:bold;font-size:.75rem;color:#92400e;overflow-x:auto}
+.axis span{flex:1;min-width:16px;text-align:center}
 .fb{margin-top:12px;font-weight:bold;min-height:22px}
 .ok{color:#16a34a}.err{color:#dc2626}.hide{display:none}
 .stars{font-size:2.2rem;margin-bottom:8px}
@@ -37,15 +39,14 @@ button{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-weight:bold
 <a href="izbor2.html">Сравняване</a>
 <a href="verijki.html" class="active">Верижки</a>
 </div>
+<div class="top-bar">
 <h1>Верижки (3 числа)</h1>
+<button type="button" id="sndBtn" class="snd-btn" onclick="togSnd()">🔊 Звук: ВКЛ</button>
+</div>
 
 <div id="s1">
 <div class="box">
-<div class="row"><span>Отговорът да е до:</span>
-<select id="lim">
-<option value="5">5</option><option value="6">6</option><option value="7">7</option>
-<option value="8" selected>8</option><option value="9">9</option><option value="10">10</option>
-</select></div>
+<div class="row"><span>Отговорът да е до:</span><select id="lim"></select></div>
 <div class="row"><span>Брой задачи:</span>
 <select id="tot">
 <option value="15" selected>15 задачи</option>
@@ -53,15 +54,15 @@ button{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-weight:bold
 <option value="30">30 задачи</option>
 </select></div>
 </div>
-<button onclick="start()">Започни теста</button>
+<button class="main-btn" onclick="start()">Започни теста</button>
 </div>
 
 <div id="s2" class="hide">
 <div>Задача <span id="cn">1</span> от <span id="tn">15</span> | <b style="color:#2563eb" id="tm">00:00</b></div>
 <div class="task" id="tsk">...</div>
 <input type="number" id="ans" placeholder="?">
-<button onclick="chk()">Провери</button>
-<button type="button" class="help-btn" onclick="togAxis()">📏 Помощ (числова ос)</button>
+<button class="main-btn" onclick="chk()">Провери</button>
+<button type="button" class="help-btn" onclick="togAxis()">📏 Помощ (числова ос до 20)</button>
 <div id="axis" class="axis hide"></div>
 <div class="fb" id="fb"></div>
 </div>
@@ -75,13 +76,29 @@ button{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-weight:bold
 <div style="color:#2563eb;font-weight:bold">⏱ Време: <span id="ftm">00:00</span></div>
 </div>
 <div id="errBox" class="err-list hide"></div>
-<button onclick="rst()">Нов тест</button>
+<button class="main-btn" onclick="rst()">Нов тест</button>
 </div>
 </div>
 
 <script>
-var res=0,ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null,curTxt="",mistakes=[];
-(function(){var h="";for(var i=1;i<=10;i++)h+="<span>"+i+"</span>";document.getElementById("axis").innerHTML=h;})();
+var res=0,ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null,curTxt="",mistakes=[],soundOn=true,audioCtx=null;
+(function(){
+var opts="";for(var i=2;i<=20;i++)opts+='<option value="'+i+'"'+(i===8?' selected':'')+'>'+i+'</option>';
+document.getElementById("lim").innerHTML=opts;
+var h="";for(var j=1;j<=20;j++)h+="<span>"+j+"</span>";
+document.getElementById("axis").innerHTML=h;
+})();
+function togSnd(){soundOn=!soundOn;document.getElementById("sndBtn").innerText=soundOn?"🔊 Звук: ВКЛ":"🔇 Звук: ИЗКЛ";}
+function playTone(t){
+if(!soundOn)return;
+try{
+if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+var n=audioCtx.currentTime;
+if(t==="ok"){[523.25,659.25].forEach(function(f,i){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.setValueAtTime(f,n+i*.12);g.gain.setValueAtTime(.18,n+i*.12);g.gain.exponentialRampToValueAtTime(.001,n+i*.12+.25);o.connect(g);g.connect(audioCtx.destination);o.start(n+i*.12);o.stop(n+i*.12+.25);});}
+else if(t==="err"){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="triangle";o.frequency.setValueAtTime(190,n);o.frequency.linearRampToValueAtTime(130,n+.3);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.32);o.connect(g);g.connect(audioCtx.destination);o.start(n);o.stop(n+.32);}
+else if(t==="win"){[523.25,659.25,783.99,1046.5].forEach(function(f,i){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.setValueAtTime(f,n+i*.13);g.gain.setValueAtTime(.18,n+i*.13);g.gain.exponentialRampToValueAtTime(.001,n+i*.13+.35);o.connect(g);g.connect(audioCtx.destination);o.start(n+i*.13);o.stop(n+i*.13+.35);});}
+}catch(e){}
+}
 function togAxis(){var a=document.getElementById("axis");a.className=a.className.indexOf("hide")>-1?"axis":"axis hide";}
 function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
 function start(){
@@ -96,9 +113,9 @@ wait=false;document.getElementById("cn").innerText=cur;document.getElementById("
 var lim=parseInt(document.getElementById("lim").value);
 var a,b,c,op1,op2,step1,finalVal;
 do{
-a=Math.floor(Math.random()*8)+1;
-b=Math.floor(Math.random()*8)+1;
-c=Math.floor(Math.random()*8)+1;
+a=Math.floor(Math.random()*lim)+1;
+b=Math.floor(Math.random()*lim)+1;
+c=Math.floor(Math.random()*lim)+1;
 op1=Math.random()>0.5?"+":"-";
 op2=Math.random()>0.5?"+":"-";
 step1=op1==="+"?a+b:a-b;
@@ -115,15 +132,12 @@ var inp=document.getElementById("ans"),v=parseInt(inp.value);
 if(isNaN(v))return;
 wait=true;inp.disabled=true;
 var fb=document.getElementById("fb");
-if(v===res){ok++;fb.innerText="Браво! Верен отговор!";fb.className="fb ok";}
-else{err++;mistakes.push(curTxt+" = "+res+" (ти написа "+v+")");fb.innerText="Грешка! Верният отговор е "+res;fb.className="fb err";}
-setTimeout(function(){
-if(cur<tot){cur++;nxt();}
-else{endQuiz();}
-},1100);
+if(v===res){ok++;playTone("ok");fb.innerText="Браво! Верен отговор!";fb.className="fb ok";}
+else{err++;playTone("err");mistakes.push(curTxt+" = "+res+" (ти написа "+v+")");fb.innerText="Грешка! Верният отговор е "+res;fb.className="fb err";}
+setTimeout(function(){if(cur<tot){cur++;nxt();}else{endQuiz();}},1100);
 }
 function endQuiz(){
-clearInterval(tmr);document.getElementById("s2").className="hide";document.getElementById("s3").className="";
+clearInterval(tmr);playTone("win");document.getElementById("s2").className="hide";document.getElementById("s3").className="";
 document.getElementById("fok").innerText=ok;document.getElementById("ferr").innerText=err;document.getElementById("ftm").innerText=fmt(sec);
 var pct=ok/tot;
 document.getElementById("stars").innerText=pct>=0.85?"⭐⭐⭐ 🏆":(pct>=0.5?"⭐⭐ 😊":"⭐ 💪");
