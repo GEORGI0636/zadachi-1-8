@@ -141,7 +141,7 @@ function endQuiz(){
 clearInterval(tmr);playTone("win");document.getElementById("s2").className="hide";document.getElementById("s3").className="";
 document.getElementById("fok").innerText=ok;document.getElementById("ferr").innerText=err;document.getElementById("ftm").innerText=fmt(sec);
 var pct=ok/tot;
-document.getElementById("stars").innerText=pct>=0.85?"⭐⭐⭐ 🏆":(pct>=0.5?"⭐⭐ 😊":"⭐ 💪");
+document.getElementById("stars").innerText=pct>=0.85?"⭐⭐⭐ 🏆":(pct>=0.5?"⭐⭐ 😐":"⭐ 😠");
 var eb=document.getElementById("errBox");
 if(mistakes.length>0){eb.innerHTML="<b>Сгрешени задачи:</b>"+mistakes.map(function(m){return "<div>• "+m+"</div>";}).join("");eb.className="err-list";}
 else{eb.className="err-list hide";}
