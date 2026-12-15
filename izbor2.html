@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Задачи за 1 клас</title>
 <style>
-body{font-family:sans-serif;background:#f0f4f8;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:12px;box-sizing:border-box}
+body{font-family:sans-serif;background:#dbeafe url("fon.svg") repeat;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:12px;box-sizing:border-box}
 .card{background:#fff;padding:22px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,.1);text-align:center;max-width:460px;width:100%}
 .nav{display:flex;flex-wrap:wrap;background:#e2e8f0;padding:4px;border-radius:10px;margin-bottom:15px;gap:4px}
 .nav a{flex:1 1 auto;padding:7px 6px;font-size:.8rem;font-weight:bold;text-decoration:none;color:#475569;border-radius:8px;white-space:nowrap}
@@ -72,16 +72,16 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 <option value="30">30 задачи</option>
 </select></div>
 </div>
-<button class="main-btn" onclick="start()">Започни теста</button>
+<button type="button" class="main-btn" onclick="start()">Започни теста</button>
 </div>
 
 <div id="s2" class="hide">
 <div>Задача <span id="cn">1</span> от <span id="tn">15</span> | <b style="color:#2563eb" id="tm">00:00</b></div>
 <div class="task"><span id="n1">3</span><span class="sign-box" id="sbox">?</span><span id="n2">7</span></div>
 <div class="sign-btns">
-<button class="sign-btn" onclick="chk('<')">&lt;</button>
-<button class="sign-btn" onclick="chk('=')">=</button>
-<button class="sign-btn" onclick="chk('>')">&gt;</button>
+<button type="button" class="sign-btn" onclick="chk('<')">&lt;</button>
+<button type="button" class="sign-btn" onclick="chk('=')">=</button>
+<button type="button" class="sign-btn" onclick="chk('>')">&gt;</button>
 </div>
 <button type="button" class="help-btn" onclick="togAxis()">📏 Помощ (числова ос до 20)</button>
 <div id="axis" class="axis hide">
@@ -100,7 +100,7 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 <div style="color:#2563eb;font-weight:bold">⏱ Време: <span id="ftm">00:00</span></div>
 </div>
 <div id="errBox" class="err-list hide"></div>
-<button class="main-btn" onclick="rst()">Нов тест</button>
+<button type="button" class="main-btn" onclick="rst()">Нов тест</button>
 </div>
 </div>
 
