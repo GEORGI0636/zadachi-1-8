@@ -104,17 +104,23 @@ button.main-btn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-we
 </div>
 
 <script>
-var resSign="=",ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null,curTxt="",mistakes=[],soundOn=true,audioCtx=null;
+var resSign="=",ok=0,err=0,cur=1,tot=15,wait=false,sec=0,tmr=null,curTxt="",errHtml="",soundOn=true,audioCtx=null;
 function togSnd(){soundOn=!soundOn;document.getElementById("sndBtn").innerText=soundOn?"🔊 Звук: ВКЛ":"🔇 Звук: ИЗКЛ";}
-function playTone(t){
+function beep(f,d,t,tp){
 if(!soundOn)return;
 try{
 if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-var n=audioCtx.currentTime;
-if(t==="ok"){[523.25,659.25].forEach(function(f,i){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.setValueAtTime(f,n+i*.12);g.gain.setValueAtTime(.18,n+i*.12);g.gain.exponentialRampToValueAtTime(.001,n+i*.12+.25);o.connect(g);g.connect(audioCtx.destination);o.start(n+i*.12);o.stop(n+i*.12+.25);});}
-else if(t==="err"){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="triangle";o.frequency.setValueAtTime(190,n);o.frequency.linearRampToValueAtTime(130,n+.3);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.32);o.connect(g);g.connect(audioCtx.destination);o.start(n);o.stop(n+.32);}
-else if(t==="win"){[523.25,659.25,783.99,1046.5].forEach(function(f,i){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.setValueAtTime(f,n+i*.13);g.gain.setValueAtTime(.18,n+i*.13);g.gain.exponentialRampToValueAtTime(.001,n+i*.13+.35);o.connect(g);g.connect(audioCtx.destination);o.start(n+i*.13);o.stop(n+i*.13+.35);});}
+var n=audioCtx.currentTime+d;
+var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.type=tp||"sine";o.frequency.setValueAtTime(f,n);
+g.gain.setValueAtTime(0.18,n);g.gain.exponentialRampToValueAtTime(0.001,n+t);
+o.connect(g);g.connect(audioCtx.destination);o.start(n);o.stop(n+t);
 }catch(e){}
+}
+function playTone(k){
+if(k==="ok"){beep(523,0,0.2);beep(659,0.12,0.25);}
+else if(k==="err"){beep(180,0,0.3,"triangle");}
+else if(k==="win"){beep(523,0,0.2);beep(659,0.12,0.2);beep(784,0.24,0.2);beep(1046,0.36,0.35);}
 }
 function togAxis(){var a=document.getElementById("axis");a.className=a.className.indexOf("hide")>-1?"axis":"axis hide";}
 function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
@@ -124,7 +130,7 @@ if(add){a=Math.floor(Math.random()*(lim-1))+1;b=Math.floor(Math.random()*(lim-a)
 else{a=Math.floor(Math.random()*lim)+1;b=Math.floor(Math.random()*a)+1;return {txt:a+" - "+b,val:a-b};}
 }
 function start(){
-tot=parseInt(document.getElementById("tot").value);ok=0;err=0;cur=1;sec=0;mistakes=[];
+tot=parseInt(document.getElementById("tot").value);ok=0;err=0;cur=1;sec=0;errHtml="";
 document.getElementById("tn").innerText=tot;document.getElementById("tm").innerText="00:00";
 document.getElementById("s1").className="hide";document.getElementById("s3").className="hide";document.getElementById("s2").className="";
 clearInterval(tmr);tmr=setInterval(function(){sec++;document.getElementById("tm").innerText=fmt(sec);},1000);
@@ -155,3 +161,10 @@ if(wait)return;wait=true;
 var sb=document.getElementById("sbox");sb.innerText=resSign;
 var fb=document.getElementById("fb");
 if(chosen===resSign){ok++;playTone("ok");sb.style.color="#16a34a";sb.style.borderColor="#16a34a";fb.innerText="Браво! Верен знак!";fb.className="fb ok";}
+else{err++;playTone("err");errHtml+="<div>• "+curTxt+" (ти избра "+chosen+")</div>";sb.style.color="#dc2626";sb.style.borderColor="#dc2626";fb.innerText="Грешка! Верният знак е "+resSign;fb.className="fb err";}
+setTimeout(function(){if(cur<tot){cur++;nxt();}else{endQuiz();}},1100);
+}
+function endQuiz(){
+clearInterval(tmr);playTone("win");document.getElementById("s2").className="hide";document.getElementById("s3").className="";
+document.getElementById("fok").innerText=ok;document.getElementById("ferr").innerText=err;document.getElementById("ftm").innerText=fmt(sec);
+var pct=ok/tot;
