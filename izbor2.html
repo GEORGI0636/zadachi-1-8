@@ -49,8 +49,10 @@ select{padding:6px 10px;font-size:.92rem;border-radius:6px;border:1px solid #cbd
 <option value="nums" selected>Само числа</option>
 <option value="expr">Израз и число</option>
 <option value="both">Два израза</option>
-<option value="euro">Евро и евроцентове (€ / е.ц.)</option>
-<option value="kg">Килограми (кг)</option>
+<option value="euro_n">Евро и е.ц. (само числа)</option>
+<option value="euro_e">Евро и е.ц. (с израз)</option>
+<option value="kg_n">Килограми (само числа)</option>
+<option value="kg_e">Килограми (с израз)</option>
 <option value="mix">Смесено (всички)</option>
 </select></div>
 <div class="row"><span>Стойност до:</span><select id="lim">
@@ -100,17 +102,20 @@ function start(){tot=parseInt(document.getElementById("tot").value);ok=0;err=0;c
 function nxt(){
 wt=false;document.getElementById("cn").innerText=cur;document.getElementById("fb").innerText="";var sb=document.getElementById("sbox");sb.innerText="?";sb.style.color="#2563eb";sb.style.borderColor="#3b82f6";
 var l=parseInt(document.getElementById("lim").value),m=document.getElementById("ctype").value;
-if(m==="mix"){var r=Math.random();m=r<.2?"nums":(r<.4?"expr":(r<.6?"both":(r<.85?"euro":"kg")));}
+if(m==="mix"){var r=Math.floor(Math.random()*7);m=r===0?"nums":(r===1?"expr":(r===2?"both":(r===3?"euro_n":(r===4?"euro_e":(r===5?"kg_n":"kg_e")))));}
 var lt="",rt="",v1=0,v2=0;
 if(m==="nums"){v1=Math.floor(Math.random()*l)+1;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25)v2=v1;lt=""+v1;rt=""+v2;}
 else if(m==="expr"){var e1=ex(l,"");v1=e1.v;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25&&v1>=1&&v1<=l)v2=v1;if(Math.random()>.5){lt=e1.t;rt=""+v2;}else{lt=""+v2;rt=e1.t;var tmp=v1;v1=v2;v2=tmp;}}
 else if(m==="both"){var e1=ex(l,""),e2=ex(l,"");lt=e1.t;v1=e1.v;rt=e2.t;v2=e2.v;}
-else if(m==="euro"){
+else if(m==="euro_n"){
 if(Math.random()<.25){var eu=Math.floor(Math.random()*Math.min(5,l))+1,cn=Math.floor(Math.random()*l)+1;if(Math.random()>.5){lt=eu+" €";rt=cn+" е.ц.";v1=eu*100;v2=cn;}else{lt=cn+" е.ц.";rt=eu+" €";v1=cn;v2=eu*100;}}
-else{var u=Math.random()>.5?"€":"е.ц.";if(Math.random()>.5){v1=Math.floor(Math.random()*l)+1;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25)v2=v1;lt=v1+" "+u;rt=v2+" "+u;}else{var e1=ex(l,u);v1=e1.v;v2=Math.floor(Math.random()*l)+1;if(Math.random()>.5){lt=e1.t;rt=v2+" "+u;}else{lt=v2+" "+u;rt=e1.t;var tmp=v1;v1=v2;v2=tmp;}}}
+else{var u=Math.random()>.5?"€":"е.ц.";v1=Math.floor(Math.random()*l)+1;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25)v2=v1;lt=v1+" "+u;rt=v2+" "+u;}
+}else if(m==="euro_e"){
+var u=Math.random()>.5?"€":"е.ц.",e1=ex(l,u);v1=e1.v;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25&&v1>=1&&v1<=l)v2=v1;if(Math.random()>.5){lt=e1.t;rt=v2+" "+u;}else{lt=v2+" "+u;rt=e1.t;var tmp=v1;v1=v2;v2=tmp;}
+}else if(m==="kg_n"){
+v1=Math.floor(Math.random()*l)+1;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25)v2=v1;lt=v1+" кг";rt=v2+" кг";
 }else{
-if(Math.random()>.5){v1=Math.floor(Math.random()*l)+1;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25)v2=v1;lt=v1+" кг";rt=v2+" кг";}
-else{var e1=ex(l,"кг");v1=e1.v;v2=Math.floor(Math.random()*l)+1;if(Math.random()>.5){lt=e1.t;rt=v2+" кг";}else{lt=v2+" кг";rt=e1.t;var tmp=v1;v1=v2;v2=tmp;}}
+var e1=ex(l,"кг");v1=e1.v;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25&&v1>=1&&v1<=l)v2=v1;if(Math.random()>.5){lt=e1.t;rt=v2+" кг";}else{lt=v2+" кг";rt=e1.t;var tmp=v1;v1=v2;v2=tmp;}
 }
 sg=v1<v2?"<":(v1>v2?">":"=");ct=lt+" "+sg+" "+rt;document.getElementById("n1").innerText=lt;document.getElementById("n2").innerText=rt;
 }
