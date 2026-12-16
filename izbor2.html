@@ -16,9 +16,9 @@ h1{font-size:1.3rem;color:#1e293b;margin:0}
 .box{background:#f8fafc;padding:15px;border-radius:10px;margin-bottom:15px;border:1px solid #e2e8f0}
 .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .row:last-child{margin-bottom:0}
-select{padding:6px 10px;font-size:.95rem;border-radius:6px;border:1px solid #cbd5e1;font-weight:bold}
-.task{font-size:2.3rem;font-weight:bold;margin:18px 0;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
-.sb{display:inline-flex;justify-content:center;align-items:center;width:54px;height:54px;border:3px dashed #3b82f6;border-radius:10px;background:#eff6ff;color:#2563eb;font-size:2.2rem}
+select{padding:6px 10px;font-size:.92rem;border-radius:6px;border:1px solid #cbd5e1;font-weight:bold}
+.task{font-size:2rem;font-weight:bold;margin:18px 0;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.sb{display:inline-flex;justify-content:center;align-items:center;width:50px;height:50px;border:3px dashed #3b82f6;border-radius:10px;background:#eff6ff;color:#2563eb;font-size:2rem}
 .btns{display:flex;gap:12px;margin-top:12px}
 .sbtn{flex:1;padding:15px;font-size:2.2rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:12px;cursor:pointer}
 .mbtn{width:100%;margin-top:12px;padding:12px;font-size:1.1rem;font-weight:bold;color:#fff;background:#3b82f6;border:none;border-radius:8px;cursor:pointer}
@@ -45,7 +45,14 @@ select{padding:6px 10px;font-size:.95rem;border-radius:6px;border:1px solid #cbd
 <div class="top"><h1>Сравняване (&lt;, =, &gt;)</h1><button type="button" id="snd" class="snd" onclick="togSnd()">🔊 ВКЛ</button></div>
 <div id="s1">
 <div class="box">
-<div class="row"><span>Вид задачи:</span><select id="ctype"><option value="nums" selected>Само числа</option><option value="expr">Израз и число</option><option value="both">Два израза</option><option value="mix">Смесено</option></select></div>
+<div class="row"><span>Вид задачи:</span><select id="ctype">
+<option value="nums" selected>Само числа</option>
+<option value="expr">Израз и число</option>
+<option value="both">Два израза</option>
+<option value="euro">Евро и евроцентове (€ / е.ц.)</option>
+<option value="kg">Килограми (кг)</option>
+<option value="mix">Смесено (всички)</option>
+</select></div>
 <div class="row"><span>Стойност до:</span><select id="lim"></select></div>
 <div class="row"><span>Брой задачи:</span><select id="tot"><option value="15" selected>15 задачи</option><option value="20">20 задачи</option><option value="30">30 задачи</option></select></div>
 </div>
@@ -83,24 +90,32 @@ function bp(f,d,t,tp){if(!snd)return;try{if(!ctx)ctx=new(window.AudioContext||wi
 function tone(k){if(k==="ok"){bp(523,0,.2);bp(659,.12,.25);}else if(k==="err")bp(180,0,.3,"triangle");else{bp(523,0,.2);bp(659,.12,.2);bp(784,.24,.2);bp(1046,.36,.35);}}
 function togAxis(){var a=document.getElementById("axis");a.className=a.className.indexOf("hide")>-1?"axis":"axis hide";}
 function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
-function ex(l){var ad=Math.random()>.5,a,b;if(ad){a=Math.floor(Math.random()*(l-1))+1;b=Math.floor(Math.random()*(l-a))+1;return{t:a+" + "+b,v:a+b};}a=Math.floor(Math.random()*l)+1;b=Math.floor(Math.random()*a)+1;return{t:a+" - "+b,v:a-b};}
+function ex(l,u){var ad=Math.random()>.5,a,b,sf=u?" "+u:"";if(ad){a=Math.floor(Math.random()*(l-1))+1;b=Math.floor(Math.random()*(l-a))+1;return{t:a+sf+" + "+b+sf,v:a+b};}a=Math.floor(Math.random()*l)+1;b=Math.floor(Math.random()*a)+1;return{t:a+sf+" - "+b+sf,v:a-b};}
 function start(){tot=parseInt(document.getElementById("tot").value);ok=0;err=0;cur=1;sec=0;eh="";document.getElementById("tn").innerText=tot;document.getElementById("tm").innerText="00:00";document.getElementById("s1").className="hide";document.getElementById("s3").className="hide";document.getElementById("s2").className="";clearInterval(tmr);tmr=setInterval(function(){sec++;document.getElementById("tm").innerText=fmt(sec);},1000);nxt();}
 function nxt(){
 wt=false;document.getElementById("cn").innerText=cur;document.getElementById("fb").innerText="";var sb=document.getElementById("sbox");sb.innerText="?";sb.style.color="#2563eb";sb.style.borderColor="#3b82f6";
-var l=parseInt(document.getElementById("lim").value),m=document.getElementById("ctype").value;if(m==="mix"){var r=Math.random();m=r<.34?"nums":(r<.67?"expr":"both");}
+var l=parseInt(document.getElementById("lim").value),m=document.getElementById("ctype").value;
+if(m==="mix"){var r=Math.random();m=r<.2?"nums":(r<.4?"expr":(r<.6?"both":(r<.85?"euro":"kg")));}
 var lt="",rt="",v1=0,v2=0;
 if(m==="nums"){v1=Math.floor(Math.random()*l)+1;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25)v2=v1;lt=""+v1;rt=""+v2;}
-else if(m==="expr"){var e1=ex(l);v1=e1.v;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25&&v1>=1&&v1<=l)v2=v1;if(Math.random()>.5){lt=e1.t;rt=""+v2;}else{lt=""+v2;rt=e1.t;var tmp=v1;v1=v2;v2=tmp;}}
-else{var e1=ex(l),e2=ex(l);lt=e1.t;v1=e1.v;rt=e2.t;v2=e2.v;}
+else if(m==="expr"){var e1=ex(l,"");v1=e1.v;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25&&v1>=1&&v1<=l)v2=v1;if(Math.random()>.5){lt=e1.t;rt=""+v2;}else{lt=""+v2;rt=e1.t;var tmp=v1;v1=v2;v2=tmp;}}
+else if(m==="both"){var e1=ex(l,""),e2=ex(l,"");lt=e1.t;v1=e1.v;rt=e2.t;v2=e2.v;}
+else if(m==="euro"){
+if(Math.random()<.25){
+var eu=Math.floor(Math.random()*Math.min(5,l))+1,cn=Math.floor(Math.random()*l)+1;
+if(Math.random()>.5){lt=eu+" €";rt=cn+" е.ц.";v1=eu*100;v2=cn;}else{lt=cn+" е.ц.";rt=eu+" €";v1=cn;v2=eu*100;}
+}else{
+var u=Math.random()>.5?"€":"е.ц.";
+if(Math.random()>.5){v1=Math.floor(Math.random()*l)+1;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25)v2=v1;lt=v1+" "+u;rt=v2+" "+u;}
+else{var e1=ex(l,u);v1=e1.v;v2=Math.floor(Math.random()*l)+1;if(Math.random()>.5){lt=e1.t;rt=v2+" "+u;}else{lt=v2+" "+u;rt=e1.t;var tmp=v1;v1=v2;v2=tmp;}}
+}
+}else{
+if(Math.random()>.5){v1=Math.floor(Math.random()*l)+1;v2=Math.floor(Math.random()*l)+1;if(Math.random()<.25)v2=v1;lt=v1+" кг";rt=v2+" кг";}
+else{var e1=ex(l,"кг");v1=e1.v;v2=Math.floor(Math.random()*l)+1;if(Math.random()>.5){lt=e1.t;rt=v2+" кг";}else{lt=v2+" кг";rt=e1.t;var tmp=v1;v1=v2;v2=tmp;}}
+}
 sg=v1<v2?"<":(v1>v2?">":"=");ct=lt+" "+sg+" "+rt;document.getElementById("n1").innerText=lt;document.getElementById("n2").innerText=rt;
 }
 function chk(c){
 if(wt)return;wt=true;var sb=document.getElementById("sbox");sb.innerText=sg;var fb=document.getElementById("fb");
 if(c===sg){ok++;tone("ok");sb.style.color="#16a34a";sb.style.borderColor="#16a34a";fb.innerText="Браво!";fb.className="fb ok";}
 else{err++;tone("err");eh+="<div>• "+ct+" (избра "+c+")</div>";sb.style.color="#dc2626";sb.style.borderColor="#dc2626";fb.innerText="Грешка! Верният знак е "+sg;fb.className="fb err";}
-setTimeout(function(){if(cur<tot){cur++;nxt();}else{clearInterval(tmr);tone("win");document.getElementById("s2").className="hide";document.getElementById("s3").className="";document.getElementById("fok").innerText=ok;document.getElementById("ferr").innerText=err;document.getElementById("ftm").innerText=fmt(sec);var p=ok/tot;document.getElementById("stars").innerText=p>=.85?"😄":(p>=.5?"😐":"😠");if(eh!==""){document.getElementById("ebox").innerHTML="Сгрешени:<br>"+eh;document.getElementById("ebox").className="elist";}else document.getElementById("ebox").className="elist hide";}},1100);
-}
-function rst(){clearInterval(tmr);document.getElementById("s3").className="hide";document.getElementById("s1").className="";}
-</script>
-</body>
-</html>
