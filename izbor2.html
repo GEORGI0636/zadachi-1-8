@@ -117,3 +117,10 @@ sg=v1<v2?"<":(v1>v2?">":"=");ct=lt+" "+sg+" "+rt;document.getElementById("n1").i
 function chk(c){
 if(wt)return;wt=true;var sb=document.getElementById("sbox");sb.innerText=sg;var fb=document.getElementById("fb");
 if(c===sg){ok++;tone("ok");sb.style.color="#16a34a";sb.style.borderColor="#16a34a";fb.innerText="Браво!";fb.className="fb ok";}
+else{err++;tone("err");eh+="• "+ct+" (избра "+c+")\n";sb.style.color="#dc2626";sb.style.borderColor="#dc2626";fb.innerText="Грешка! Верният знак е "+sg;fb.className="fb err";}
+setTimeout(function(){if(cur<tot){cur++;nxt();}else{clearInterval(tmr);tone("win");document.getElementById("s2").className="hide";document.getElementById("s3").className="";document.getElementById("fok").innerText=ok;document.getElementById("ferr").innerText=err;document.getElementById("ftm").innerText=fmt(sec);var p=ok/tot;document.getElementById("stars").innerText=p>=.85?"😄":(p>=.5?"😐":"😠");if(eh!==""){document.getElementById("ebox").innerText="Сгрешени:\n"+eh;document.getElementById("ebox").className="elist";}else document.getElementById("ebox").className="elist hide";}},1100);
+}
+function rst(){clearInterval(tmr);document.getElementById("s3").className="hide";document.getElementById("s1").className="";}
+</script>
+</body>
+</html>
